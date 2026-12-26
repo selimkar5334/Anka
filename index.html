@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Anka</title>
+<meta name="claude:search" content="Anka, tarayıcıda oynanan 3B birinci şahıs nişancı (FPS) oyunu. Oyuncu altı karakterden birini seçer, dört haritada botlara ya da oda koduyla arkadaşlarına karşı takım savaşı, bomba kurma ve herkes tek modlarında savaşır; mağazadan silah, silah deseni ve bıçak alır, güç dolabını geliştirir. Kırmızı, beyaz ve siyah arayüz. Online multiplayer browser FPS shooter game by Sezan Studio.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800;900&family=Saira:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<section id="load" class="screen on">
+  <svg class="bird" viewBox="0 0 400 300" aria-hidden="true"><path d="M200 292C184 262 178 236 184 208C150 214 118 204 96 180C112 184 124 183 134 178C96 168 64 140 48 102C66 118 84 125 100 126C62 100 38 58 34 8C74 62 122 96 168 116C176 92 178 72 170 52C186 56 196 46 206 34C222 40 230 54 228 70L246 80L226 86C226 98 228 108 232 116C278 96 326 62 366 8C362 58 338 100 300 126C316 125 334 118 352 102C336 140 304 168 266 178C276 183 288 184 304 180C282 204 250 214 216 208C222 236 216 262 200 292Z"/></svg>
+  <h1>ANKA</h1>
+  <h2>SEZAN STUDIO</h2>
+  <div class="bar"><i id="lbar"></i></div>
+  <p id="ltxt">Yükleniyor</p>
+</section>
+
+<section id="login" class="screen">
+  <div class="card">
+    <h1>ANKA</h1><h2>SEZAN STUDIO</h2>
+    <form id="lform"><label for="nick">Oyuncu adın</label><input id="nick" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Örneğin Kızılkanat"><button class="go" type="submit">Oyuna gir</button></form>
+    <p>Hesap ve şifre gerekmez. İlerlemen bu tarayıcıda saklanır.</p>
+  </div>
+</section>
+
+<section id="menu" class="screen">
+  <header><b class="logo">ANKA</b><nav id="tabs"></nav><div class="who"><span id="wn"></span><i id="xp"><u></u></i></div><div class="coin"><i></i><span id="coins"></span></div></header>
+  <main id="page"></main>
+</section>
+
+<section id="hud">
+  <div id="scope"></div><div id="vig"></div><div id="blind"></div><div id="dirs"></div>
+  <div id="cross"><i></i><i></i><i></i><i></i></div><div id="hm"><i></i><i></i></div><div id="nums"></div>
+  <canvas id="mm" width="400" height="300"></canvas>
+  <div id="top"><b id="s0">0</b><span id="tm">0:00</span><b id="s1">0</b></div>
+  <div id="kf"></div><div id="big"><b></b><span></span></div><div id="aw"></div><div id="toast"></div>
+  <div id="prog"><span></span><i><u></u></i></div><div id="hint"></div>
+  <div id="hp"><div><b id="hv">100</b><i><u id="hb"></u></i></div><div class="ar"><b id="av">50</b><i><u id="ab"></u></i></div><p id="pw"></p></div>
+  <div id="abl"></div>
+  <div id="am"><p id="gn"></p><b id="ga"></b><span id="gr"></span><div id="bm"></div></div>
+  <div id="dead"><p>Seni indiren</p><b></b><span></span></div>
+  <div id="board"></div>
+  <div id="touch"><div id="joy"><i></i></div><button data-k="fire" class="f">Ateş</button><button data-k="ads">Nişan</button><button data-k="jump">Zıpla</button><button data-t="reload">Doldur</button><button data-t="wep">Silah</button><button data-t="nade">Bomba</button><button id="tuse" data-k="use" data-t="use">Kullan</button><button data-t="q">Q</button><button data-t="e">E</button><button data-t="x">X</button><button data-t="pause">Menü</button></div>
+</section>
+
+<section id="pause" class="screen"><div class="card"><h1>Mola</h1><button class="go" id="res">Savaşa dön</button><div id="pbuy"></div><div id="pset"></div><button id="quit">Maçtan çık</button></div></section>
+<section id="result" class="screen"><div class="card" id="rcard"></div></section>
+
+<script>window.onerror=(m,s,l)=>{const e=document.getElementById('ltxt');if(e)e.textContent='Oyun açılamadı: '+m+' ('+l+')'}</script>
+<script src="three.min.js"></script>
+<script src="data.js"></script>
+<script src="models.js"></script>
+<script src="maps.js"></script>
+<script src="game.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="webnet.js"></script>
+<script src="net.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
