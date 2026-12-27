@@ -1,17 +1,27 @@
 // Gerçekçi insan karakterler: Microsoft Rocketbox modelleri (MIT, bkz. karakter/LISANS.txt), araclar/karakter-cevir.py ile küçültüldü.
 // Oyun eskisi gibi basit parçaları (gövde, kol, bacak açıları) oynatır; buradaki "uydur" bunları gerçek iskelete, dirsek ve dize çevirir.
 const Insan={ m:{},
-  async yukle(id){ try{ const v='?v=13',[b,i,n]=await Promise.all([fetch('karakter/'+id+'.bin'+v).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),this.resim(id+'.webp'+v),this.resim(id+'-n.webp'+v)]);
+  async yukle(id){ try{ const v='?v=14',[b,i,n]=await Promise.all([fetch('karakter/'+id+'.bin'+v).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),this.resim(id+'.webp'+v),this.resim(id+'-n.webp'+v)]);
       const hl=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl))),N=h.n; let o=4+hl; const g=new T.BufferGeometry(),P=new Int16Array(b,o,N*4),F=new Float32Array(N*3); for(let k=0;k<N;k++)for(let j=0;j<3;j++)F[k*3+j]=P[k*4+j]/32767*2.2; o+=N*8;
       g.setAttribute('position',new T.BufferAttribute(F,3)); g.setAttribute('normal',new T.BufferAttribute(new Int8Array(b,o,N*4),4,true)); o+=N*4; g.setAttribute('uv',new T.BufferAttribute(new Uint16Array(b,o,N*2),2,true)); o+=N*4; g.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(b,o,N*4),4)); o+=N*4; g.setAttribute('skinWeight',new T.BufferAttribute(new Uint8Array(b,o,N*4),4,true)); o+=N*4; g.setIndex(new T.BufferAttribute(new Uint16Array(b,o,h.i),1)); g.userData.keep=1;
       const tx=(im,s)=>{ const t=new T.Texture(im); if(s)t.colorSpace=T.SRGBColorSpace; t.anisotropy=4; t.needsUpdate=true; G.r?.initTexture(t); return t; };
       const mat=new T.MeshStandardMaterial({color:new T.Color(1.2,1.2,1.2),map:tx(i,1),normalMap:tx(n),roughness:.82,metalness:0,...(h.op?{alphaTest:.45,side:T.DoubleSide}:{})}); mat.normalScale.set(.9,.9);
       const J={},par={}; h.b.forEach(([k,p,x,y,z])=>{J[k]=V3(x,y,z);par[k]=p<0?null:h.b[p][0]}); const el={}; for(const s of'LR')el[s]={q:tabanQ(V3(...h.el[s].dir),V3(...h.el[s].palm)).invert(),grip:V3(...h.el[s].grip)};
-      this.m[id]={g,mat,J,par,ad:h.b.map(q=>q[0]),el}; }catch(e){ console.warn('karakter yüklenemedi',id); } },
+      this.m[id]={g,mat,J,par,ad:h.b.map(q=>q[0]),el}; await this.kostum(id,v); }catch(e){ console.warn('karakter yüklenemedi',id); } },
+  // karakterin gücüne göre giydirilen kostüm (araclar/kostum-cevir.py üretir); gelmezse karakter kostümsüz görünür
+  async kostum(id,v){ try{ const b=await fetch('karakter/'+id+'-k.bin'+v).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),hl=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl))),N=h.n; let o=4+hl; const g=new T.BufferGeometry(),P=new Int16Array(b,o,N*4),F=new Float32Array(N*3); for(let k=0;k<N;k++)for(let j=0;j<3;j++)F[k*3+j]=P[k*4+j]/32767*2.2; o+=N*8;
+      g.setAttribute('position',new T.BufferAttribute(F,3)); const u8=(ad,nz)=>{ g.setAttribute(ad,new T.BufferAttribute(ad==='normal'?new Int8Array(b,o,N*4):new Uint8Array(b,o,N*4),4,nz)); o+=N*4; }; u8('normal',true); u8('renk',true); u8('ozel',true); g.setAttribute('uv',new T.BufferAttribute(new Uint16Array(b,o,N*2),2,true)); o+=N*4; u8('skinIndex',false); u8('skinWeight',true); g.setIndex(new T.BufferAttribute(new Uint16Array(b,o,h.i),1)); g.userData.keep=1; this.m[id].kg=g; }catch(e){ console.warn('kostüm yüklenemedi',id); } },
   resim:u=>new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>i.decode().then(()=>ok(i),()=>ok(i)); i.onerror=no; i.src='karakter/'+u; }),
   // hepsi birden iner; biri gelmezse o karakter eski, kodla çizilen haliyle görünür
   hepsi(){ return Promise.race([Promise.all(CHARS.map(c=>this.yukle(c.id))),new Promise(r=>setTimeout(r,20000))]); },
 };
+// kostüm malzemesi: renk, ışıma, sallanma, metal ve pürüz köşelerden gelir; kumaş dokusu burada çizilir
+const kostumZaman={value:0}, sallan='{ float k=ozel.x; transformed.x+=sin(zaman*2.3+position.y*7.+position.z*4.)*.022*k; transformed.z+=(sin(zaman*1.9+position.y*8.+position.x*9.)*.026+.012)*k; }';
+const kumasDoku=(()=>{ const n=64,c=document.createElement('canvas'); c.width=c.height=n; const g=c.getContext('2d'),d=g.createImageData(n,n); for(let y=0;y<n;y++)for(let x=0;x<n;x++){ const v=205+26*Math.sin((x+y)*Math.PI/4)+14*Math.sin((x-y)*Math.PI/4)+Math.random()*24-12,i=(y*n+x)*4; d.data[i]=d.data[i+1]=d.data[i+2]=v; d.data[i+3]=255; } g.putImageData(d,0,0); const t=new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; t.repeat.set(64,64); t.anisotropy=4; return t; })();
+const kostumMat=new T.MeshStandardMaterial({map:kumasDoku,side:T.DoubleSide,roughness:1,metalness:1}); kostumMat.onBeforeCompile=s=>{ s.uniforms.zaman=kostumZaman;
+  s.vertexShader='attribute vec4 renk,ozel; uniform float zaman; varying vec4 vRenk,vOzel;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position; vRenk=vec4(pow(renk.rgb,vec3(2.2)),renk.a); vOzel=ozel; '+sallan);
+  s.fragmentShader='varying vec4 vRenk,vOzel;\n'+s.fragmentShader.replace('#include <map_fragment>','diffuseColor.rgb=vRenk.rgb*1.25*mix(1.,texture2D(map,vMapUv).r*1.25,vOzel.w);').replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vOzel.z,.05,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=vOzel.y*.7;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vRenk.rgb*vRenk.a*1.6;'); };
+const kostumDis=new T.MeshBasicMaterial({color:'#ff1f2d',side:T.BackSide}); kostumDis.onBeforeCompile=s=>{ s.uniforms.zaman=kostumZaman; s.vertexShader='attribute vec4 ozel; uniform float zaman;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.009; '+sallan); };
 // iki yönden (ana yön, yardımcı yön) dönüş üretir
 const _x=V3(),_y=V3(),_z=V3(),_m=new T.Matrix4();
 function tabanQ(d,n,o=new T.Quaternion()){ _z.copy(d).normalize(); _x.crossVectors(n,_z).normalize(); _y.crossVectors(_z,_x); return o.setFromRotationMatrix(_m.makeBasis(_x,_y,_z)); }
@@ -20,11 +30,11 @@ const bantGeo=new T.CylinderGeometry(.063,.059,.03,18,1,true); bantGeo.userData.
 
 function insanMesh(c,team=0){ const K=Insan.m[c.id],{J,par,ad,el}=K,g=new T.Group(),up=new T.Group(),arms=new T.Group(),gun=new T.Group(),O=()=>new T.Object3D(); up.add(arms); arms.add(gun); gun.position.set(.125,-.04,-.38); g.add(up);
   const B={}; for(const k of ad){ const b=B[k]=new T.Bone(); if(par[k]){ b.position.copy(J[k]).sub(J[par[k]]); B[par[k]].add(b); } else { b.position.copy(J[k]); g.add(b); } }
-  const sk=new T.Skeleton(ad.map(k=>B[k]),ad.map(k=>new T.Matrix4().makeTranslation(-J[k].x,-J[k].y,-J[k].z))), mk=mt=>{ const m=new T.SkinnedMesh(K.g,mt); m.bind(sk,new T.Matrix4()); m.boundingSphere=new T.Sphere(V3(0,.9,0),1.6); g.add(m); return m; };
-  const me=mk(K.mat); me.castShadow=true;
+  const sk=new T.Skeleton(ad.map(k=>B[k]),ad.map(k=>new T.Matrix4().makeTranslation(-J[k].x,-J[k].y,-J[k].z))), mk=(mt,ge=K.g)=>{ const m=new T.SkinnedMesh(ge,mt); m.bind(sk,new T.Matrix4()); m.boundingSphere=new T.Sphere(V3(0,.9,0),1.6); g.add(m); return m; };
+  const me=mk(K.mat); me.castShadow=true; if(K.kg)mk(kostumMat,K.kg).castShadow=true;
   if(team>=0)for(const s of'LR'){ const b=new T.Mesh(bantGeo,bantMats[team]),d=J[s+' Forearm'].clone().sub(J[s+' UpperArm']); b.position.copy(d).multiplyScalar(.5); if(c.id==='alaz')b.scale.set(1.2,1,1.2); b.quaternion.setFromUnitVectors(V3(0,-1,0),d.normalize()); B[s+' UpperArm'].add(b); }
   const orbs=[0,1].map(()=>{ const o=powerOrb(c,.07); o.visible=false; arms.add(o); return o; });
-  const u=g.userData={up,arms,gun,orbs,L:O(),R:O(),SL:O(),SR:O(),head:O(),aL:O(),aR:O(),hold:'gun',hg:-.2,insan:1,outline(){ mk(disMat).castShadow=false; }};
+  const u=g.userData={up,arms,gun,orbs,L:O(),R:O(),SL:O(),SR:O(),head:O(),aL:O(),aR:O(),hold:'gun',hg:-.2,insan:1,outline(){ mk(disMat).castShadow=false; if(K.kg)mk(kostumDis,K.kg).castShadow=false; }};
   // --- eski parçaların açılarından iskelet duruşu
   const Q={},p={},tq=new T.Quaternion(),e=new T.Euler(),v=V3(),w=V3(),I=new T.Quaternion(); for(const k of ad){Q[k]=new T.Quaternion();p[k]=V3();} const rest={};
   const setE=(q,x,y,z)=>q.setFromEuler(e.set(x,y,z,'YXZ')), fk=k=>p[k].copy(J[k]).sub(J[par[k]]).applyQuaternion(Q[par[k]]).add(p[par[k]]);
@@ -54,7 +64,7 @@ function insanMesh(c,team=0){ const K=Insan.m[c.id],{J,par,ad,el}=K,g=new T.Grou
       if(o.visible){ v.copy(t); v.applyMatrix4(w4.copy(A4).invert()); o.position.copy(v); o.position.y+=.1; o.position.z-=.05; if(up1>0||pw){} }
       v.copy(w); kol(s,bb.clone(),v.clone(),q,pw); if(kn&&!L&&!old&&kay.lengthSq()>1e-6)gun.position.add(kay.applyQuaternion(aq.clone().invert())); }
     for(const k of ad){ const b=B[k],q=par[k]; if(q)b.quaternion.copy(tq.copy(Q[q]).invert()).multiply(Q[k]); else { b.position.copy(p[k]); b.quaternion.copy(Q[k]); } } };
-  const w4=new T.Matrix4(); g.updateMatrixWorld=function(f){ if(this.visible)uydur(); T.Group.prototype.updateMatrixWorld.call(this,f); }; return g; }
+  const w4=new T.Matrix4(); g.updateMatrixWorld=function(f){ if(this.visible){ uydur(); kostumZaman.value=performance.now()/1000%1000; } T.Group.prototype.updateMatrixWorld.call(this,f); }; return g; }
 // elde ne var: uzun silah, tabanca, bıçak, güç
 function tutus(u,w,skin){ u.hold=w?(w.m.p?'pistol':'gun'):skin==='guc'?'pw':'knife'; u.hg=w&&!w.m.p?-(w.m.L+w.m.hg*.5):-.2; u.bs=w||skin==='guc'?null:skin; u.gun.rotation.set(0,0,0); u.gun.position.set(.125,-.04,-.38); }
 /* ---- ekranda görünen kendi kolların: aynı modelin kolu, eli kapalı ---- */
