@@ -108,4 +108,3 @@ nav button{flex:none}
 /* rakip arama */
 #ara{background:var(--red);align-items:center;justify-content:center;z-index:15;color:#fff;text-align:center;padding:16px}.arak{display:grid;justify-items:center;gap:8px}#ara .bird{fill:#fff;width:min(34vmin,260px);animation:ucus 1.5s ease-in-out infinite}#ara h1{font-size:clamp(44px,10vmin,92px)}#aram{font-size:19px}#aras{font:900 84px/1 var(--h);min-height:84px;font-variant-numeric:tabular-nums}#vaz{background:#fff;color:var(--ink);min-width:160px}@keyframes ucus{50%{transform:translateY(-14px) scale(1.04)}}@media(prefers-reduced-motion:reduce){#ara .bird{animation:none}}
 @media(max-width:620px){.rl canvas{display:none}}
-#load.dokun{cursor:pointer}#load.dokun .bar{visibility:hidden}#load.dokun #ltxt{font:800 30px/1.2 var(--h);color:var(--red);animation:dok 1.2s ease-in-out infinite}@keyframes dok{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){#load.dokun #ltxt{animation:none}}

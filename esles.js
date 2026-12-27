@@ -1,6 +1,6 @@
 // Otomatik eşleşme. "Savaşa gir" 10 saniye oyuncu arar: biri varsa hemen birlikte başlar, yoksa maç boş yerler botlarla dolu başlar.
 // Boş yeri olan maçlar da duyurulur; sonradan arayan biri o maça botun yerine girer.
-const Ses={ kayit:fetch('ses/oyun-basliyor.m4a?v=11').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null), buf:null,
+const Ses={ kayit:fetch('ses/oyun-basliyor.m4a?v=12').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null), buf:null,
   // kayıtlı "Oyun başlıyor" sesi; dosya gelmezse cihazın kendi sesi okur
   async basliyor(){ if(P.set.vol<=0)return; try{ const c=Snd.ctx; if(!this.buf){ const a=await Promise.race([this.kayit,wait(1500)]); if(a)this.buf=await new Promise((ok,no)=>c.decodeAudioData(a.slice(0),ok,no)); } if(!this.buf)throw 0; const s=c.createBufferSource(),g=c.createGain(); s.buffer=this.buf; g.gain.value=1.5; s.connect(g); g.connect(Snd.out); s.start(); this.son='kayıt'; }catch(e){ this.de('Oyun başlıyor'); this.son='cihaz'; } },
   hazir(){ try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }catch(e){} }, // iPad sesi ancak dokunuşla açar
