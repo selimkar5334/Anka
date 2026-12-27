@@ -1,7 +1,7 @@
 // Gerçekçi insan karakterler: Microsoft Rocketbox modelleri (MIT, bkz. karakter/LISANS.txt), araclar/karakter-cevir.py ile küçültüldü.
 // Oyun eskisi gibi basit parçaları (gövde, kol, bacak açıları) oynatır; buradaki "uydur" bunları gerçek iskelete, dirsek ve dize çevirir.
 const Insan={ m:{},
-  async yukle(id){ try{ const v='?v=12',[b,i,n]=await Promise.all([fetch('karakter/'+id+'.bin'+v).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),this.resim(id+'.webp'+v),this.resim(id+'-n.webp'+v)]);
+  async yukle(id){ try{ const v='?v=13',[b,i,n]=await Promise.all([fetch('karakter/'+id+'.bin'+v).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),this.resim(id+'.webp'+v),this.resim(id+'-n.webp'+v)]);
       const hl=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl))),N=h.n; let o=4+hl; const g=new T.BufferGeometry(),P=new Int16Array(b,o,N*4),F=new Float32Array(N*3); for(let k=0;k<N;k++)for(let j=0;j<3;j++)F[k*3+j]=P[k*4+j]/32767*2.2; o+=N*8;
       g.setAttribute('position',new T.BufferAttribute(F,3)); g.setAttribute('normal',new T.BufferAttribute(new Int8Array(b,o,N*4),4,true)); o+=N*4; g.setAttribute('uv',new T.BufferAttribute(new Uint16Array(b,o,N*2),2,true)); o+=N*4; g.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(b,o,N*4),4)); o+=N*4; g.setAttribute('skinWeight',new T.BufferAttribute(new Uint8Array(b,o,N*4),4,true)); o+=N*4; g.setIndex(new T.BufferAttribute(new Uint16Array(b,o,h.i),1)); g.userData.keep=1;
       const tx=(im,s)=>{ const t=new T.Texture(im); if(s)t.colorSpace=T.SRGBColorSpace; t.anisotropy=4; t.needsUpdate=true; G.r?.initTexture(t); return t; };

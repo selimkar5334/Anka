@@ -5,7 +5,7 @@ const softTex=canvasTex(64,(g,S)=>{const l=g.createRadialGradient(32,32,0,32,32,
 
 /* ---- ses: hepsi sentez ---- */
 const Snd={ ctx:null, vol:.6,
-  init(){ if(this.ctx){ this.ctx.resume?.(); return; } try{ const c=this.ctx=new (window.AudioContext||window.webkitAudioContext)(); this.out=c.createGain(); const k=c.createDynamicsCompressor(); this.out.connect(k); k.connect(c.destination); this.out.gain.value=this.vol; const b=this.nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1; }catch(e){ this.ctx=null; } },
+  init(){ try{ if(navigator.audioSession)navigator.audioSession.type='playback'; }catch(e){} if(this.ctx){ this.ctx.resume?.(); return; } try{ const c=this.ctx=new (window.AudioContext||window.webkitAudioContext)(); this.out=c.createGain(); const k=c.createDynamicsCompressor(); this.out.connect(k); k.connect(c.destination); this.out.gain.value=this.vol; const b=this.nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1; }catch(e){ this.ctx=null; } },
   set(v){ this.vol=v; if(this.out)this.out.gain.value=v; },
   at(p){ if(!p||!G.me)return[1,0]; const c=G.cam.position,d=p.distanceTo(c),r=V3(1,0,0).applyQuaternion(G.cam.quaternion); return[1/(1+d*d*.008),d>1?clamp(p.clone().sub(c).normalize().dot(r),-1,1)*.8:0]; },
   play(p,v,f){ if(!this.ctx||this.vol<=0)return; const[g,pan]=this.at(p); if(g*v<.012)return; const c=this.ctx,o=c.createGain(); o.gain.value=g*v; if(c.createStereoPanner){ const s=c.createStereoPanner(); s.pan.value=pan; o.connect(s); s.connect(this.out);} else o.connect(this.out); f(c,o,c.currentTime); },
