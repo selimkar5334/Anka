@@ -1,6 +1,6 @@
 // Haritaların gerçek dokuları ve gökyüzleri (Poly Haven, CC0). Yalnızca girilen haritanın dosyaları iner; inmezse kodla çizilen eski dokular kalır.
 const GOKLER={vadi:{az:.6035,ufuk:'#c39a82',renk:'#ffd9bb'},carsi:{az:.5996,ufuk:'#556067'},tersane:{az:.5996,ufuk:'#d4d9d6'},kale:{az:.5996,ufuk:'#dee5ed'},ada:{az:.5957,ufuk:'#aab1c2'},meydan:{az:.6035,ufuk:'#b27c70',renk:'#ffc9ae'}};
-const Doku={ v:'?v=8', im:{}, env:{}, u:{uAO:{value:null},uTv:{value:99}},
+const Doku={ v:'?v=9', im:{}, env:{}, u:{uAO:{value:null},uTv:{value:99}},
   // her dokunun gerçekte kapladığı yer (metre) ve pürüzlülüğü
   boy:{sand:4,tuff:5,brick:2.6,dirt:2.6,plaster:3,wood:2,crate:1.5,metal:2.2,concrete:4,snow:5,castle:3.4,rock:3.6,slab:3,marble:3,grass:3.2,cati:2.2,dag:5,kabuk:1.2,cini:1,tile:1.2},
   puruz:{metal:.55,slab:.6,marble:.55,cini:.22,tile:.28,snow:.8,concrete:.8},

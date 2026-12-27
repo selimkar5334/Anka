@@ -5,94 +5,74 @@ const KMOVE={
   sapla:{d:.78,h:.3,g:55,m:120,r:3.1}, doner:{d:.62,h:.2,g:45,m:80,r:3.1},
 };
 const KNAMES={ q:'Atıl', e:'Savuştur', x:'Döner kesik' }, KCD={ q:2.5, e:2.2 }, DUEL_WIN=5;
-// Her bıçağın kendi sallayışı. Satır: [an, el x,y,z, el dönüşü x,y,z, bıçağın elde dönüşü x,y,z]; yazılmayan dönüş 0'dır.
-// d duruş, t bıçağın elde duruşu, a/b/c kombonun üç vuruşu, s saplama, g gösteri hareketleri. Hasar ve süre hepsinde aynıdır.
-const PI2=Math.PI*2, KTERS=[-1.6,.25,.15], KSTIL={
-  // düz ve temiz: sağdan, soldan, yukarıdan
-  kama:{ d:[.21,-.19,-.47,0,0,0],
-    a:[[.24,.32,-.07,-.4,.3,-.55,-.6],[.5,-.13,-.17,-.6,-.12,1.05,.9]], b:[[.2,-.14,-.08,-.5,.15,1.05,.9],[.5,.36,-.15,-.58,-.1,-.7,-.5]], c:[[.28,.15,.12,-.42,1.25,0,.1],[.52,.03,-.25,-.68,-.75,.2,.2]],
-    s:[[.32,.27,-.2,-.22,-.2,.1,0],[.46,.03,-.1,-.86,-.36,-.28,0],[.62,.04,-.11,-.82,-.34,-.26,0]],
-    g:[[[.15,.12,-.1,-.44,.1,0,0],[.82,.12,-.1,-.44,.1,0,0,PI2*2]],[[.2,.05,-.08,-.42,.2,.5,.4],[.5,.16,-.02,-.44,.3,-.4,-.6,PI2],[.8,.12,-.1,-.44,.1,0,0,PI2]]] },
-  // kılıç gibi: omuzdan başlayan geniş, yatay biçmeler
-  yatagan:{ d:[.25,-.12,-.43,.35,-.2,-.35],
-    a:[[.27,.42,.12,-.34,.75,-1,-1.1],[.46,.05,-.05,-.7,.05,.3,-1],[.62,-.34,-.2,-.5,-.3,1.5,-.7]], b:[[.24,-.32,-.02,-.4,.1,1.6,1.35],[.46,.04,-.08,-.7,0,.3,1.4],[.64,.44,-.06,-.42,.1,-1.1,1.2]], c:[[.3,.34,.24,-.3,1.7,-.5,-.6],[.52,-.05,-.12,-.72,-.3,.35,-.5],[.68,-.26,-.34,-.5,-1.1,.8,-.3]],
-    s:[[.34,.3,-.04,-.16,.05,.25,-1.4],[.48,.02,-.08,-.9,-.12,-.05,-1.4],[.64,.02,-.09,-.86,-.12,-.05,-1.4]],
-    g:[[[.2,.2,.02,-.45,.9,-.4,-.4],[.4,-.08,-.06,-.5,0,.9,.9],[.62,.24,.02,-.45,.5,-.7,-1.2],[.82,.22,-.1,-.43,.35,-.2,-.35]],[[.16,.14,-.06,-.42,.4,0,-1.5],[.82,.14,-.06,-.42,.4,0,-1.5,0,0,PI2*2]]] },
-  // eskrim: bilekten küçük çizikler, hızlı dürtmeler
-  cinihancer:{ d:[.17,-.17,-.5,.1,.15,.25],
-    a:[[.18,.2,-.12,-.36,.1,.1,.2],[.34,.03,-.07,-.82,0,0,.2],[.52,.12,-.1,-.6,.1,.5,.9]], b:[[.2,.1,-.05,-.5,.5,.4,1.2],[.36,.16,-.14,-.68,-.25,-.35,-.9],[.52,.2,-.17,-.6,-.2,-.5,-1]], c:[[.16,.18,-.16,-.36,0,0,.3],[.29,.08,-.05,-.8,.05,0,.3],[.42,.16,-.14,-.42,0,0,-.3],[.56,.0,-.1,-.9,-.1,0,-.3]],
-    s:[[.3,.12,.02,-.22,-.1,0,1.5],[.45,0,-.05,-.92,-.12,0,1.5],[.6,0,-.06,-.88,-.12,0,-.2]],
-    g:[[[.2,.05,-.02,-.46,.9,.2,.2],[.45,.05,-.02,-.46,.9,.2,.2],[.6,.14,-.12,-.62,-.1,-.4,-.8],[.82,.17,-.17,-.5,.1,.15,.25]],[[.16,.08,-.08,-.42,.3,.4,0],[.82,.08,-.08,-.42,.3,.4,0,0,0,PI2*3]]] },
-  // odun yarar gibi: hep yukarıdan, ağır; ikinci vuruş yandan ağaç keser
-  balta:{ d:[.24,-.2,-.42,.45,-.1,.1],
-    a:[[.3,.26,.26,-.26,1.9,-.15,.1],[.5,.08,-.2,-.72,-.6,.1,0],[.66,.08,-.27,-.66,-.85,.1,0]], b:[[.28,.44,.0,-.26,.35,-1.2,-1.45],[.5,.02,-.08,-.68,0,.15,-1.5],[.66,-.24,-.12,-.52,-.1,1,-1.4]], c:[[.34,.05,.34,-.22,2.4,0,0],[.53,0,-.18,-.78,-.55,0,0],[.7,0,-.32,-.66,-1.1,0,0]],
-    s:[[.34,.24,.1,-.18,1.2,0,0],[.5,.02,-.04,-.9,-.25,0,0],[.64,.04,-.24,-.5,-.5,0,0]],
-    g:[[[.18,.14,-.16,-.44,.2,0,0],[.36,.14,.12,-.5,.5,0,0,-PI2*.7],[.6,.14,.12,-.5,.5,0,0,-PI2*1.5],[.8,.14,-.16,-.44,.2,0,0,-PI2*2]],[[.25,.0,-.05,-.4,.3,.9,1.2],[.5,.3,-.05,-.4,.3,-.8,-1.2],[.8,.24,-.2,-.42,.45,-.1,.1]]] },
-  // ters tutulan pençe: aşağıdan yukarı kanca atar
-  pence:{ t:KTERS, d:[.2,-.18,-.46,.1,.35,.2],
-    a:[[.22,.3,-.27,-.42,-.5,-.4,-.8],[.46,.02,-.02,-.66,.5,.5,.5],[.6,-.12,.16,-.5,1.1,.9,1]], b:[[.2,-.16,-.27,-.44,-.5,.9,1.1],[.46,.1,-.02,-.66,.4,0,-.4],[.6,.3,.17,-.46,1,-.6,-1.1]], c:[[.28,.32,.2,-.4,.9,-.4,-1.6],[.5,.0,-.06,-.72,-.1,.5,-1.2],[.66,-.05,-.28,-.34,-.8,.5,-1]],
-    s:[[.3,.34,.1,-.3,.7,-.5,-.9],[.46,.02,-.06,-.82,-.3,.2,-.6],[.64,.1,-.22,-.4,-.7,.2,-.6]],
-    g:[[[.14,.1,-.1,-.42,.2,.2,.1],[.84,.1,-.1,-.42,.2,.2,.1,-PI2*4]],[[.2,-.04,-.06,-.42,.2,.9,.8],[.5,.2,-.02,-.46,.4,-.3,-.8,PI2*2],[.82,.2,-.18,-.46,.1,.35,.2,PI2*2]]] },
-  // buz kazması: ters tutuş, tepeden saplar gibi iner
-  buzkiran:{ t:[-1.15,.15,.1], d:[.2,-.08,-.44,.35,.15,.1],
-    a:[[.26,.24,.24,-.34,1.1,-.2,-.2],[.46,.05,-.08,-.76,-.35,.15,0],[.6,.03,-.2,-.66,-.7,.15,0]], b:[[.24,-.18,.2,-.36,1,.7,.5],[.46,.1,-.08,-.74,-.3,-.1,.1],[.6,.16,-.2,-.62,-.7,-.2,.1]], c:[[.2,.1,.22,-.3,1.2,0,0],[.36,.06,-.04,-.74,-.2,0,0],[.48,.08,.16,-.4,.9,0,0],[.62,0,-.18,-.84,-.55,0,0]],
-    s:[[.34,.06,.32,-.2,1.6,0,0],[.5,0,-.12,-.86,-.45,0,0],[.66,0,-.16,-.8,-.55,0,0]],
-    g:[[[.2,.12,.0,-.44,.4,.1,0],[.5,.12,.06,-.46,.7,.1,0,Math.PI],[.82,.12,-.04,-.44,.35,.1,0,PI2]],[[.18,.08,-.02,-.42,.5,.5,0],[.82,.08,-.02,-.42,.5,.5,0,0,PI2*2]]] },
-  // halkadan döndürülür: her vuruşun içinde pençe bir tur atar
-  altinpence:{ t:KTERS, d:[.18,-.16,-.45,.1,.3,-.2],
-    a:[[.18,.32,-.02,-.38,.2,-.5,-.8,PI2*.5],[.5,-.14,-.08,-.64,0,.9,.6,PI2]], b:[[.18,-.16,-.02,-.42,.2,1,.8,-PI2*.5],[.5,.3,-.1,-.62,0,-.6,-.7,-PI2]], c:[[.2,.1,.12,-.4,.8,0,0,PI2],[.42,.02,-.02,-.8,-.1,0,0,PI2*2],[.62,.1,-.2,-.6,-.5,-.3,-.5,PI2*2]],
-    s:[[.34,.2,-.06,-.28,.2,0,0,PI2*2],[.48,.02,-.06,-.86,-.25,0,0,PI2*2],[.64,.04,-.08,-.82,-.25,0,0,PI2*2]],
-    g:[[[.1,.1,-.08,-.42,.2,.2,.1],[.45,.1,.0,-.42,.2,.2,.1,PI2*3],[.88,.1,-.08,-.42,.2,.2,.1,PI2*6]],[[.15,.1,-.06,-.42,.2,.1,0],[.5,.1,.14,-.44,.2,.1,0,PI2*1.5,0,PI2],[.85,.1,-.08,-.42,.2,.1,0,PI2*3,0,PI2]]] },
-  // tüy gibi süzülür: sekiz çizerek, hiç durmadan
-  tuy:{ d:[.2,-.15,-.46,.25,.1,-.15],
-    a:[[.2,.34,.06,-.42,.5,-.6,-.9],[.36,.1,-.16,-.62,-.3,.1,-.2],[.5,-.2,-.02,-.6,.3,.9,1.1],[.68,-.12,.12,-.5,.7,.6,.6]], b:[[.2,-.24,.08,-.42,.5,1,1],[.36,.02,-.16,-.62,-.3,.2,.2],[.5,.32,-.02,-.58,.3,-.6,-1],[.68,.26,.1,-.48,.6,-.4,-.6]], c:[[.18,.24,.12,-.42,.7,-.3,-1],[.32,-.12,-.02,-.62,0,.7,.2,0,0,PI2*.5],[.48,.14,-.18,-.68,-.4,-.1,.9,0,0,PI2],[.66,.12,.08,-.56,.6,-.2,0,0,0,PI2]],
-    s:[[.3,.18,.06,-.3,.3,0,-1,0,0,PI2],[.46,.02,-.04,-.88,-.15,0,0,0,0,PI2*2],[.64,.05,-.02,-.8,.1,0,0,0,0,PI2*2]],
-    g:[[[.2,.24,.04,-.44,.5,-.4,-.8],[.36,.04,-.12,-.48,-.1,.3,.2],[.52,-.12,.02,-.46,.4,.9,.9],[.68,.06,-.12,-.48,-.1,.2,-.2],[.84,.2,-.12,-.46,.25,.1,-.15]],[[.2,.1,-.04,-.44,.4,.1,0],[.5,.1,.16,-.46,.6,.1,0,0,PI2,PI2],[.82,.1,-.1,-.44,.3,.1,0,0,PI2*2,PI2]]] },
-  // açılıp kapanan bıçak: vuruş arasında parmaklarda takla atar
-  kelebek:{ d:[.19,-.18,-.47,.05,.05,.1],
-    a:[[.18,.3,-.06,-.4,.2,-.4,-.5,-PI2*.6],[.34,.22,-.06,-.52,.1,-.1,-.3,-PI2],[.52,-.14,-.14,-.6,-.1,1,.8,-PI2]], b:[[.18,-.12,-.06,-.48,.2,.9,.7,PI2*.6],[.34,-.02,-.08,-.56,.1,.5,.4,PI2],[.52,.34,-.13,-.58,0,-.7,-.6,PI2]], c:[[.2,.12,.06,-.42,.5,0,0,PI2],[.34,.1,.12,-.44,.9,0,0,PI2*2],[.54,.02,-.2,-.74,-.55,.1,0,PI2*2]],
-    s:[[.32,.22,-.14,-.28,0,.1,0,-PI2],[.46,.02,-.08,-.86,-.25,-.1,0,-PI2],[.64,.03,-.09,-.82,-.25,-.1,0,-PI2]],
-    g:[[[.12,.1,-.08,-.42,.2,.1,0],[.3,.08,-.04,-.42,.3,.2,.3,PI2*1.5],[.5,.12,-.02,-.42,.3,-.2,-.4,PI2*1.5,0,PI2],[.85,.1,-.09,-.43,.1,0,0,PI2*4,0,PI2]],[[.15,.1,-.1,-.42,.1,0,0,-PI2],[.5,.1,.17,-.45,.2,0,0,-PI2*3],[.85,.1,-.1,-.43,.1,0,0,-PI2*5]]] },
-  // gölge oku: alçaktan ve kısa; göğüs hizasında çapraz çeker
-  kunai:{ t:[-1.5,.2,.1], d:[.14,-.17,-.46,.1,.6,.6],
-    a:[[.18,-.14,-.14,-.46,0,1.1,1.2],[.36,.06,-.1,-.62,0,.3,1.3],[.54,.26,-.06,-.58,.1,-.4,1.2]], b:[[.18,.27,-.1,-.48,0,-.4,-1],[.36,.06,-.12,-.62,0,.2,-1.2],[.54,-.16,-.12,-.56,0,.9,-1.2]], c:[[.24,.1,-.38,-.38,-.8,.1,0],[.44,.06,-.02,-.72,.6,.1,0],[.58,.05,.2,-.54,1.3,.1,0]],
-    s:[[.32,.24,-.2,-.3,-.1,.2,.5,1.5],[.46,.02,-.08,-.9,-.05,0,0,1.5],[.64,.03,-.1,-.84,-.05,0,0,1.5]],
-    g:[[[.14,.08,-.1,-.42,.1,.2,.2],[.84,.08,-.1,-.42,.1,.2,.2,PI2*5]],[[.2,.1,-.12,-.42,.1,.2,0],[.42,.0,.16,-.5,.2,.2,0,PI2],[.62,.14,.12,-.48,.2,0,0,PI2*2],[.84,.1,-.14,-.42,.1,.5,.6,PI2*3]]] },
-  // ay çizer: büyük tam daireler
-  hilal:{ d:[.22,-.15,-.45,.2,0,-.5],
-    a:[[.2,.36,-.2,-.4,-.3,-.5,-1.6],[.34,.3,.16,-.5,.7,-.4,-.8],[.48,-.06,.18,-.6,.7,.5,.4],[.62,-.24,-.14,-.52,-.2,1,1.4]], b:[[.2,-.24,-.2,-.42,-.3,1,1.7],[.34,-.18,.16,-.52,.7,.7,.8],[.48,.16,.18,-.6,.7,-.2,-.4],[.62,.36,-.14,-.48,-.2,-.7,-1.4]], c:[[.18,.34,.02,-.42,.2,-.6,-1.5],[.32,.06,.2,-.52,.9,0,-2.6],[.46,-.24,-.02,-.58,.1,.8,-4.2],[.6,.06,-.28,-.62,-.6,.1,-5.6],[.72,.26,-.14,-.5,0,-.3,-PI2-.5]],
-    s:[[.32,.32,.04,-.24,.2,-.4,-1.5],[.47,.04,-.06,-.88,-.15,-.1,-1.5,0,0,-PI2],[.64,.05,-.08,-.82,-.15,-.1,-1.5,0,0,-PI2]],
-    g:[[[.15,.1,-.06,-.43,.3,0,0],[.85,.1,-.06,-.43,.3,0,0,0,0,-PI2*3]],[[.18,.26,-.02,-.44,.3,-.4,-1],[.36,.08,.12,-.5,.7,0,-2.4],[.54,-.12,-.04,-.5,.1,.6,-4],[.72,.08,-.18,-.48,-.3,.1,-5.4],[.86,.22,-.15,-.45,.2,0,-PI2-.5]]] },
-  // yılan: önce kıvrılır, sonra ısırır
-  sahmeran:{ d:[.2,-.2,-.44,.35,.2,.15],
-    a:[[.14,.3,-.12,-.4,.2,-.3,-.4],[.26,.08,-.02,-.48,.4,.4,.5],[.38,.22,-.12,-.62,0,-.3,-.4],[.52,0,-.05,-.84,-.1,.1,.3]], b:[[.14,-.06,-.1,-.42,.2,.6,.6],[.26,.2,0,-.5,.4,-.4,-.5],[.38,-.02,-.1,-.64,0,.4,.5],[.52,.16,-.12,-.8,-.15,-.3,-.5]], c:[[.2,.14,.16,-.32,.9,0,.6],[.34,.24,.12,-.38,.8,-.3,-.6],[.5,.02,-.1,-.88,-.35,0,0],[.64,.06,-.2,-.64,-.3,.2,.3]],
-    s:[[.14,.26,-.08,-.3,.3,-.3,-.5],[.26,.06,-.04,-.24,.4,.4,.5],[.36,.2,-.08,-.2,.2,0,0],[.47,.01,-.05,-.92,-.15,0,.9],[.62,.02,-.07,-.88,-.15,0,-.9]],
-    g:[[[.18,.26,-.1,-.42,.3,-.3,-.5],[.32,.04,-.02,-.46,.4,.5,.6],[.46,.24,.02,-.5,.4,-.4,-.6],[.6,.04,-.06,-.56,.2,.4,.6],[.72,.12,-.06,-.72,-.1,0,0],[.88,.2,-.2,-.44,.35,.2,.15]],[[.16,.1,-.08,-.42,.4,.2,0],[.84,.1,-.08,-.42,.4,.2,0,PI2,0,PI2*2]]] },
-  // kor: iki eğik darbeyle çarpı çizer, sonra yere çakar
-  korbicak:{ d:[.25,-.17,-.42,.3,-.15,-.15],
-    a:[[.3,.4,.26,-.3,1.3,-.6,-.7],[.5,.06,-.06,-.72,-.1,.2,-.6],[.66,-.3,-.34,-.5,-.9,.9,-.5]], b:[[.28,-.32,.26,-.34,1.3,1,.8],[.5,.04,-.06,-.72,-.1,.1,.6],[.66,.4,-.34,-.46,-.9,-.6,.5]], c:[[.36,.02,.36,-.24,2,0,0,0,0,PI2],[.54,0,-.16,-.8,-.6,0,0,0,0,PI2],[.72,0,-.36,-.62,-1.3,0,0,0,0,PI2]],
-    s:[[.36,.34,-.12,-.12,-.1,.2,-.8],[.5,.02,-.08,-.92,-.2,0,0],[.6,.02,-.02,-.86,.25,0,1.5],[.7,.04,-.1,-.8,-.1,0,1.5]],
-    g:[[[.2,.02,.02,-.44,1.1,.2,0],[.42,.02,.02,-.44,1.1,.2,0,0,0,PI2],[.6,.3,-.1,-.5,0,-.8,-1.2,0,0,PI2],[.85,.25,-.17,-.42,.3,-.15,-.15,0,0,PI2]],[[.2,.1,-.08,-.42,.3,.1,0],[.5,.1,.2,-.46,.8,.1,0,PI2],[.8,.1,-.14,-.42,.2,.1,0,PI2*2]]] },
+// Her bıçağın kendi sallayışı. Bir an: [an, yer, namlunun baktığı yön, ağzın baktığı yön, elde dönüş]. Ağız hep vuruş yönüne bakar, namlu elin gerisinden gelip öne savrulur.
+const PI2=Math.PI*2, vk=(...L)=>{ const o=[0,0,0]; for(const[a,k]of L)for(let i=0;i<3;i++)o[i]+=a[i]*k; return o; }, ILE=[0,0,-1], YUK=[0,1,0];
+const yon=a=>[Math.cos(a*Math.PI/180),Math.sin(a*Math.PI/180),0];
+// kesiş: a vuruş yönü (derece; 180 sola, 0 sağa, -90 aşağı), A gerilme, B savrulma, c ortası, son namlunun savrulması, tur elde takla
+const Kes=(a,o={})=>{ const u=yon(a),A=o.A??.27,B=o.B??.25,C=o.c||[.03,-.07,-.6],sag=u[0]>.3,son=o.son??(sag?.1:u[1]<-.6?.5:.8),n=o.tur||0; return[
+  [.24,vk([C,1],[u,-A],[ILE,-(o.geri??.2)],[YUK,.03]),vk([u,-.8],[ILE,.4],[YUK,.4]),vk([u,.6],[ILE,.65]),[n*.35,0,0]],
+  [.38,vk([C,1],[u,-A*.42],[ILE,-.05]),vk([u,-.85],[ILE,.8],[YUK,.15]),vk([u,.8],[ILE,.5]),[n*.75,0,0]],
+  [.46,C,vk([u,-.42],[ILE,.8],[YUK,.42]),vk([u,1],[ILE,.25]),[n,0,0]],
+  [.62,vk([C,1],[u,B],[ILE,-.14]),vk([u,son],[ILE,.7],[YUK,.3]),vk([u,.7],[ILE,-son]),[n,0,0]],
+  ...(o.kivir?[[.78,vk([C,1],[u,B*.6],[YUK,.15],[ILE,-.16]),vk([YUK,.8],[ILE,.5],[u,-.1]),vk([u,.5],[ILE,.6],[YUK,-.3]),[n,0,0]]]:[])]; };
+// ters tutuşla kesiş: namlu serçe parmak tarafında, yumruk önden gider
+const Ters=(a,o={})=>{ const u=yon(a),A=o.A??.25,B=o.B??.23,C=o.c||[.04,-.06,-.56],n=o.tur||0,dn=[0,-1,0]; return[
+  [.24,vk([C,1],[u,-A],[ILE,-.18]),vk([u,-.7],[ILE,.3],[dn,.55]),vk([ILE,.9],[u,.3]),[n*.35,0,0]],
+  [.46,C,vk([u,-.45],[ILE,.6],[dn,.45]),vk([u,.6],[ILE,.75],[YUK,.2]),[n,0,0]],
+  [.62,vk([C,1],[u,B],[ILE,-.12]),vk([u,.15],[ILE,.8],[dn,.45]),vk([u,.9],[ILE,.2],[YUK,.2]),[n,0,0]]]; };
+// ters tutuşla tepeden saplama
+const Cak=(x,o={})=>[[.24,[x+.02,.13,-.38],[-.1,.2,-1],[0,1,.2]],[.46,[x*.3+.02,-.04,-.68],[0,-.5,-.87],[0,.87,-.5]],[.62,[x*.2,-.2,-.62],[0,-.9,-.42],[0,.42,-.9]]].map(k=>[...k,[0,0,0]]);
+const Sap=(o={})=>[[.33,[.24,-.13,-.24],[-.12,.12,-1],o.e||[-.5,-.8,0],[0,0,0]],[.47,[.03,-.09,-.84],[-.03,.03,-1],o.e2||o.e||[-.5,-.8,0],[0,0,o.tur||0]],[.64,[.04,-.1,-.77],[-.03,.05,-1],o.e2||o.e||[-.5,-.8,0],[0,0,o.tur||0]]];
+const TSap=()=>[[.33,[.2,.12,-.3],[-.1,-.1,-1],[0,1,-.1],[0,0,0]],[.47,[.02,-.05,-.76],[-.03,-.35,-.94],[0,.94,-.35],[0,0,0]],[.64,[.05,-.14,-.6],[-.03,-.7,-.7],[0,.7,-.7],[0,0,0]]];
+// daire: merkez çevresinde tam tur
+const Daire=(f0,yn,R=.17)=>[0,1,2,3,4,5].map(i=>{ const f=(f0+yn*i*66)*Math.PI/180,o=[Math.cos(f),Math.sin(f),0],tg=[-Math.sin(f)*yn,Math.cos(f)*yn,0]; return[.2+i*.1,vk([[.05,-.07,-.58],1],[o,R]),vk([ILE,.9],[o,.35],[tg,-.45]),vk([tg,1],[ILE,.35]),[0,0,0]]; });
+// gösteri: takla (x ekseninde n tur), rulo (kendi ekseninde), bilek dairesi
+const Tak=(n,y=.0,x=.12)=>[[.15,[x,-.13,-.42],null,null,[0,0,0]],[.5,[x,-.08+y,-.44],null,null,[PI2*n/2,0,0]],[.85,[x,-.13,-.42],null,null,[PI2*n,0,0]]];
+const Rul=(n)=>[[.16,[.11,-.1,-.42],[-.4,.75,-.5],[-.2,-.5,-.85],[0,0,0]],[.84,[.11,-.1,-.42],[-.4,.75,-.5],[-.2,-.5,-.85],[0,0,PI2*n]]];
+const Bil=()=>[0,1,2,3,4].map(i=>{ const f=.9+i*PI2/4,b=[Math.cos(f)*.75,Math.sin(f)*.75+.15,-.6]; return[.14+i*.17,[.12-Math.cos(f)*.03,-.11,-.44],b,[-Math.sin(f),Math.cos(f),-.35],[0,0,0]]; });
+const DUZ=[[.17,-.165,-.43],[-.3,.62,-.72],[-.15,-.72,-.68]], TER=[[.16,-.12,-.44],[-.45,-.45,-.77],[-.1,.75,-.6]];
+const KSTIL={
+  kama:{ d:DUZ, a:Kes(195), b:Kes(-8), c:Kes(-90,{c:[.05,-.06,-.6]}), s:Sap(), g:[Tak(1),Rul(2)] },
+  yatagan:{ d:[[.21,-.15,-.42],[-.15,.85,-.45],[-.2,-.45,-.88]], a:Kes(205,{A:.36,B:.34,son:1.1}), b:Kes(-15,{A:.33,B:.3,son:.6}), c:Kes(238,{A:.36,B:.3,son:1}), s:Sap({e:[-1,-.1,0]}), g:[Bil(),Rul(1)] },
+  cinihancer:{ d:[[.15,-.15,-.47],[-.2,.4,-.9],[-.35,-.85,-.35]], a:Kes(165,{A:.15,B:.13,c:[.05,-.08,-.66],son:.4}), b:Kes(15,{A:.15,B:.13,c:[.05,-.08,-.66]}), c:[[.16,[.17,-.14,-.36],[-.1,.15,-1],[-.4,-.9,0],[0,0,0]],[.27,[.07,-.07,-.74],[-.05,.05,-1],[-.4,-.9,0],[0,0,0]],[.36,[.14,-.12,-.42],[-.1,.1,-1],[-.7,-.7,0],[0,0,0]],[.46,[.0,-.08,-.84],[0,0,-1],[-1,-.2,0],[0,0,0]],[.62,[.04,-.1,-.7],[0,.1,-1],[-1,-.2,0],[0,0,0]]], s:Sap({e:[-1,-.2,0],tur:0}), g:[Bil(),Tak(1,.05)] },
+  balta:{ d:[[.2,-.17,-.42],[-.15,.85,-.5],[-.15,-.5,-.85]], a:Kes(-105,{A:.33,B:.2,c:[.06,-.05,-.62]}), b:Kes(182,{A:.38,B:.3,son:.9}), c:Kes(-90,{A:.37,B:.24,c:[.02,-.03,-.64],son:.7}), s:Kes(-90,{A:.36,B:.16,c:[.03,-.02,-.78],son:.2}).map((k,i)=>[[.33,.41,.47,.64][i],...k.slice(1)]), g:[Tak(-1,.1),Bil()] },
+  pence:{ t:1, d:TER, a:Ters(145), b:Ters(35), c:Ters(192,{A:.27,B:.26}), s:TSap(), g:[Tak(-3),Tak(2,.05)], halka:1 },
+  buzkiran:{ t:1, d:[[.15,-.1,-.42],[-.2,-.3,-.93],[-.1,.9,-.3]], a:Cak(.22), b:Cak(-.12), c:[[.14,[.15,.1,-.4],[0,.1,-1],[0,1,.1],[0,0,0]],[.26,[.09,-.04,-.66],[0,-.5,-.87],[0,.87,-.5],[0,0,0]],[.36,[.1,.1,-.44],[0,0,-1],[0,1,0],[0,0,0]],[.46,[.02,-.04,-.74],[0,-.5,-.87],[0,.87,-.5],[0,0,0]],[.62,[.02,-.18,-.62],[0,-.85,-.5],[0,.5,-.85],[0,0,0]]], s:TSap(), g:[Tak(1,.04),Tak(-2)] },
+  altinpence:{ t:1, d:TER, a:Ters(180,{tur:PI2}), b:Ters(0,{tur:-PI2}), c:Ters(110,{tur:PI2*2}), s:TSap(), g:[Tak(5),Tak(-4,.1)], halka:1 },
+  tuy:{ d:[[.17,-.14,-.44],[-.25,.7,-.65],[-.15,-.65,-.75]], a:Kes(222,{kivir:1,B:.2}), b:Kes(-42,{kivir:1,B:.2}), c:Kes(130,{kivir:1,c:[.03,-.09,-.58]}), s:Sap({e:[-1,0,0],tur:PI2}), g:[Bil(),Rul(3)] },
+  kelebek:{ d:DUZ, a:Kes(188,{A:.24}), b:Kes(5,{A:.24}), c:Kes(-75,{A:.26}), s:Sap({e:[0,-1,0]}), g:[[[.14,[.13,-.1,-.42],[-.15,.85,-.5],[-.1,-.5,-.85],[0,0,0]],[.3,[.09,-.07,-.45],[-.55,.5,-.65],[-.3,-.7,-.6],[0,0,0]],[.55,[.14,-.09,-.42],[0,.95,-.35],[-.1,-.35,-.93],[0,0,0]],[.8,[.1,-.09,-.44],[-.45,.55,-.7],[-.2,-.75,-.6],[0,0,0]]]], kel:1 },
+  kunai:{ t:1, d:[[.13,-.12,-.44],[-.75,-.2,-.62],[-.3,.75,-.6]], a:Ters(180,{A:.18,B:.17,c:[.06,-.12,-.54]}), b:Ters(0,{A:.18,B:.17,c:[.06,-.12,-.54]}), c:Ters(92,{A:.18,B:.17}), s:TSap(), g:[Tak(3),Tak(-2,.12)] },
+  hilal:{ d:[[.19,-.14,-.43],[-.1,.85,-.5],[-.3,-.5,-.8]], a:Daire(20,1), b:Daire(160,-1), c:Kes(180,{A:.34,B:.33,son:1.1,c:[.03,-.03,-.58]}), s:Sap({e:[-1,-.1,0]}), g:[Bil(),Rul(-2)] },
+  sahmeran:{ d:[[.17,-.16,-.42],[-.35,.6,-.7],[-.3,-.7,-.6]], a:[[.12,[.02,-.12,-.46],[-.45,.35,-.8],[-.7,-.6,.1],[0,0,0]],[.26,[.26,-.09,-.42],[.3,.25,-.9],[.5,-.8,0],[0,0,0]],...Kes(180,{A:.1,B:.12,c:[.02,-.07,-.76],son:.35}).slice(2)], b:[[.12,[.24,-.12,-.46],[.35,.35,-.8],[.6,-.7,0],[0,0,0]],[.26,[-.08,-.08,-.42],[-.4,.25,-.9],[-.5,-.8,0],[0,0,0]],...Kes(0,{A:.1,B:.14,c:[.03,-.07,-.76]}).slice(2)], c:Kes(-90,{A:.2,B:.14,c:[.03,-.06,-.74],son:.3}), s:Sap({e:[-1,0,0],e2:[0,-1,0]}), g:[Bil(),Tak(1)] },
+  korbicak:{ d:[[.2,-.15,-.42],[-.2,.8,-.55],[-.15,-.55,-.8]], a:Kes(225,{A:.36,B:.3,son:.9}), b:Kes(-45,{A:.33,B:.26,son:.5}), c:[...Kes(-90,{A:.38,B:.26,c:[.01,-.02,-.62],son:.8}),[.7,[.02,-.24,-.5],[0,-.5,-.8],[0,-.8,.5],[0,0,0]]], s:Sap({e:[-.8,-.5,0],e2:[0,-1,0]}), g:[Tak(1,.1),Bil()] },
 };
-const KORTAK={ doner:[[.18,.36,-.1,-.4,0,-.95,-1.2],[.48,-.24,-.13,-.6,0,1.5,-1.2],[.7,.3,-.12,-.55,0,-.4,-1]], blok:[[.16,.03,-.09,-.42,.1,.95,1.35],[.8,.03,-.1,-.42,.1,.95,1.35]] };
-// q anındaki duruş: 9 sayı (el yeri, el dönüşü, bıçağın eldeki dönüşü). Vuruşlar kesintisiz bir eğriden geçer
+const KORTAK={ doner:[[.18,[.32,-.08,-.4],[.8,.25,-.4],[-.6,0,-.65]],[.34,[.1,-.08,-.6],[.45,.05,-.9],[-1,0,-.3]],[.42,[-.03,-.08,-.62],[-.1,.05,-1],[-1,0,0]],[.54,[-.25,-.08,-.46],[-.9,.1,-.4],[-.4,0,.9]],[.62,[-.12,-.05,-.52],[-.7,.15,-.7],[.7,.1,-.7]],[.7,[.14,-.06,-.58],[-.2,.1,-1],[1,.1,-.2]]].map(k=>[...k,[0,0,0]]), blok:[[.16,[.13,-.07,-.4],[-.9,.38,-.2],[-.15,-.15,-1],[0,0,0]],[.8,[.13,-.08,-.4],[-.9,.38,-.2],[-.15,-.15,-1],[0,0,0]]], blokT:[[.16,[.1,-.03,-.4],[-.75,-.6,-.25],[-.25,.1,-1],[0,0,0]],[.8,[.1,-.04,-.4],[-.75,-.6,-.25],[-.25,.1,-1],[0,0,0]]] };
+// namlu ve ağız yönünden dönüş
+const _kb=V3(),_ke2=V3(),_kx=V3(),_kM=new T.Matrix4(); function yonQ(b,e){ _kb.set(...b).normalize().negate(); _ke2.set(...e).negate(); _ke2.addScaledVector(_kb,-_ke2.dot(_kb)); if(_ke2.lengthSq()<1e-4)_ke2.set(.01,1,.01).addScaledVector(_kb,-_kb.y); _ke2.normalize(); _kx.crossVectors(_ke2,_kb); return new T.Quaternion().setFromRotationMatrix(_kM.makeBasis(_kx,_ke2,_kb)); }
+const kAn=(k,S)=>{ const q=yonQ(k[2]||S.d[1],k[3]||S.d[2]); return[k[0],...k[1],q.x,q.y,q.z,q.w,...(k[4]||[0,0,0])]; };
+{ const L=['a','b','c','s']; for(const k in KSTIL){ const S=KSTIL[k]; S.d[0]=[S.d[0][0]-.015,S.d[0][1]+.05,S.d[0][2]-.02]; S.D=kAn([0,...S.d],S); for(const q of L)S[q]=S[q].map(x=>kAn(x,S)); S.g=S.g.map(g=>g.map(x=>kAn(x,S))); S.o={doner:KORTAK.doner.map(x=>kAn(x,S)),blok:KORTAK[S.t?'blokT':'blok'].map(x=>kAn(x,S))}; } }
 // Zaman eğrisi: kısa toparlanma, h anında hedeften geçen hızlı vuruş, ağır geri dönüş. t saniye; dönen değer duruş çizelgesindeki andır
 const KNOK={ kes:[.24,.46,.62], sapla:[.33,.47,.64], doner:[.18,.42,.7] };
 function kZaman(k,t){ const M=KMOVE[k],a=KNOK[k.slice(0,3)==='kes'?'kes':k],h=M.h,X=[0,h*.6,h,h*(k==='doner'?2:1.55),M.d+.13],Y=[0,...a,1]; if(t>=X[4])return 1; let i=0; while(t>X[i+1])i++; const s=j=>(Y[j+1]-Y[j])/(X[j+1]-X[j]),e=j=>j<=0?s(0)*.4:j>=4?0:2*s(j-1)*s(j)/(s(j-1)+s(j)),w=X[i+1]-X[i],u=(t-X[i])/w,u2=u*u,u3=u2*u; return Y[i]*(2*u3-3*u2+1)+Y[i+1]*(3*u2-2*u3)+(e(i)*(u3-2*u2+u)+e(i+1)*(u3-u2))*w; }
-function kDurus(S,k,q,n=0,p0){ const Y=k==='sapla'?S.s:k==='goster'?S.g[n%S.g.length]:KORTAK[k]||S['abc'[+k.slice(3)]],nn=a=>[0,1,2,3,4,5,6,7,8,9].map(i=>a[i]||0),son=nn(Y[Y.length-1]),tur=x=>Math.round(x/PI2)*PI2,L=[p0?[0,...p0]:nn([0,...S.d]),...Y.map(nn),[1,...S.d.slice(0,5),S.d[5]+(Math.abs(son[6]-S.d[5])>5?tur(son[6]-S.d[5]):0),...son.slice(7).map(tur)]]; q=clamp(q,0,1); let i=0; while(i<L.length-2&&q>L[i+1][0])i++; const a=L[i],b=L[i+1],h=b[0]-a[0],u=(q-a[0])/h,p=L[i-1],r=L[i+2],o=[]; for(let j=1;j<10;j++){ const da=p&&k!=='blok'?(b[j]-p[j])/(b[0]-p[0]):0,db=r&&k!=='blok'?(r[j]-a[j])/(r[0]-a[0]):0,u2=u*u,u3=u2*u; o.push(a[j]*(2*u3-3*u2+1)+b[j]*(3*u2-2*u3)+(da*(u3-2*u2+u)+db*(u3-u2))*h); } o[2]-=Math.max(0,o[1]-.1)*1.1; if(o[1]<-.22)o[1]=-.22+(o[1]+.22)*.35; return o; }
-const KTUT=[.5,.35,.2], _kq=new T.Quaternion(), _kr=new T.Quaternion(), _ke=new T.Euler();
-// bıçağı kabzasının ortasından döndürür
-function kTut(m,S,b,b0=KTUT){ const t=S.t||[0,0,0]; m.quaternion.setFromEuler(_ke.set(...b0)).multiply(_kq.setFromEuler(_ke.set(t[0]+b[0],t[1]+b[1],t[2]+b[2]))); m.position.set(0,0,.06).applyQuaternion(_kr.setFromEuler(_ke.set(...b0))).sub(V3(0,0,.06).applyQuaternion(m.quaternion)); }
+// q anındaki duruş: 10 sayı (yer 3, dönüş 4, elde dönüş 3). Vuruşlar kesintisiz bir eğriden geçer
+function kDurus(S,k,q,n=0,p0){ const Y=k==='sapla'?S.s:k==='goster'?S.g[n%S.g.length]:S.o[k]||S['abc'[+k.slice(3)]],tur=x=>Math.round(x/PI2)*PI2,son=Y[Y.length-1],L=[[0,...(p0||S.D.slice(1))],...Y,[1,...S.D.slice(1,8),...son.slice(8).map(tur)]]; for(let i=1;i<L.length;i++){ const a=L[i-1],b=L[i]; if(a[4]*b[4]+a[5]*b[5]+a[6]*b[6]+a[7]*b[7]<0){ const c=L[i]=b.slice(); for(let j=4;j<8;j++)c[j]=-c[j]; } }
+  q=clamp(q,0,1); let i=0; while(i<L.length-2&&q>L[i+1][0])i++; const a=L[i],b=L[i+1],h=b[0]-a[0],u=(q-a[0])/h,p=L[i-1],r=L[i+2],o=[],u2=u*u,u3=u2*u; for(let j=1;j<11;j++){ const da=p&&k!=='blok'?(b[j]-p[j])/(b[0]-p[0]):0,db=r&&k!=='blok'?(r[j]-a[j])/(r[0]-a[0]):0; o.push(a[j]*(2*u3-3*u2+1)+b[j]*(3*u2-2*u3)+(da*(u3-2*u2+u)+db*(u3-u2))*h); } const l=Math.hypot(o[3],o[4],o[5],o[6])||1; for(let j=3;j<7;j++)o[j]/=l; if(o[1]<-.17)o[1]=-.17+(o[1]+.17)*.35; const yk=o[1]-.02; if(yk>0){ o[1]=.02+yk*.42; o[2]-=yk*.55; } o[0]=clamp(o[0],-.24,.3); return o; }
+const KTUT=.062, _ke=new T.Euler(), kAyr=b=>clamp(Math.max(...b.map(x=>Math.abs(Math.sin(x/2))))*1.7,0,1); // kAyr: bıçak elden ne kadar ayrık (0 tam kavramış)
+// bıçağı kabzasının ortasından döndürür; dönerken avuçtan biraz uzaklaşır
+function kTut(m,S,b){ m.quaternion.setFromEuler(_ke.set(b[0],b[1],b[2])); m.position.set((S.t?1:-1)*.03*kAyr(b),0,KTUT).sub(V3(0,0,KTUT).applyQuaternion(m.quaternion)); }
 const KN_IZ=26;
 Object.assign(G,{
   /* ---- oyuncunun hareketleri ---- */
-  knifeStart(k){ const e=this.me,M=KMOVE[k]; if(!M)return; this.kA={k,t:this.time,d:M.d,D:M.d+.13,p0:this.kSon()}; e.fireT=this.time+M.d*.94; e.shots=(e.shots||0)+1; Snd.whoosh(); if(e.buff.ghost>this.time)e.buff.ghost=0; if(k==='sapla'){ e.dash=this.time+.13; e.dashV=dirOf(e.yaw).multiplyScalar(this.duel?10:8); } this.late.push({t:this.time+M.h,f:()=>{ if(this.me===e&&e.alive&&!(e.stunK>this.time)&&e.guns[e.slot]?.knife)this.knifeLand(e,k); }}); },
+  knifeStart(k){ const e=this.me,M=KMOVE[k]; if(!M)return; if(this.kel&&(this.kel.k||this.kel.an))this.kel.an={t:this.time,d:.13,b:[[0,this.kel.b],[1,0]]},this.kel.k=0; this.kA={k,t:this.time,d:M.d,D:M.d+.13,p0:this.kSon()}; e.fireT=this.time+M.d*.94; e.shots=(e.shots||0)+1; Snd.whoosh(); if(e.buff.ghost>this.time)e.buff.ghost=0; if(k==='sapla'){ e.dash=this.time+.13; e.dashV=dirOf(e.yaw).multiplyScalar(this.duel?10:8); } this.late.push({t:this.time+M.h,f:()=>{ if(this.me===e&&e.alive&&!(e.stunK>this.time)&&e.guns[e.slot]?.knife)this.knifeLand(e,k); }}); },
   // o anki duruş, fazla turlar atılmış: yeni hareket buradan devam eder
-  kSon(){ const p=this.kp; if(!p||this.kpK!==this.opt.knife)return null; const d=(KSTIL[this.opt.knife]||KSTIL.kama).d; return p.map((x,i)=>i>5?x-Math.round(x/PI2)*PI2:i===5?x-Math.round((x-d[5])/PI2)*PI2:x); },
+  kSon(){ const p=this.kp; if(!p||this.kpK!==this.opt.knife)return null; return p.map((x,i)=>i>6?x-Math.round(x/PI2)*PI2:x); },
   knifeCut(){ const now=this.time; this.combo=now-(this.comboT||-9)<1&&this.combo!==undefined?(this.combo+1)%3:0; this.comboT=now; this.knifeStart('kes'+this.combo); },
   knifeLand(e,k){ const M=KMOVE[k],o=this.eye(e),d=dirOf(e.yaw,e.pitch),dm=e.buff.dmg>this.time?2:1; let hit=0; for(const q of this.ents)if(q.alive&&this.hostile(q,e)){ const c=this.eye(q).add(V3(0,-.4,0)),to=c.sub(o),l=to.length(); if(l>M.r||!this.los(o,this.eye(q))||(k!=='doner'&&to.normalize().dot(d)<(l<1.2?.35:.62)))continue; const back=dirOf(q.yaw).dot(dirOf(e.yaw))>.45; hit++; this.puff(o.clone().addScaledVector(to.normalize(),l*.8),q.c.trim,9); this.hurt(q,(this.duel?M.g*(back?1.5:1):back?Math.max(160,M.m*1.6):M.m)*dm,e,{w:by(KNIVES,this.opt.knife).n,knife:true}); if(this.duel&&k!=='doner')e.abl.x=Math.min(9,e.abl.x+1); if(k!=='doner')break; }
     if(hit){ if(this.kA)this.kA.hs=this.time; this.shake=Math.min(1,(this.shake||0)+.35); Snd.play(null,.4,(c,o,t)=>{Snd.n(c,o,t,.09,'bandpass',2600,900,1,1.5)}); } else { const r=this.rayW(o,d,2); if(r.t<2&&k!=='doner'){ this.puff(o.addScaledVector(d,r.t),'#ffe2a0',6,3); this.clang(null,.25); } } },
-  knifeTrick(){ const e=this.me; if(this.kA||e.fireT>this.time)return; this.kA={k:'goster',t:this.time,d:1.25,D:1.25,p0:this.kSon(),n:this.trk=(this.trk||0)+1}; Snd.click(2600,.12); setTimeout(()=>Snd.click(3000,.1),420); setTimeout(()=>Snd.click(2400,.12),950); },
+  knifeTrick(){ const e=this.me; if(this.kA||e.fireT>this.time)return; if(this.opt.knife==='kelebek')this.kelCevir(1.1); this.kA={k:'goster',t:this.time,d:1.25,D:1.25,p0:this.kSon(),n:this.trk=(this.trk||0)+1}; Snd.click(2600,.12); setTimeout(()=>Snd.click(3000,.1),420); setTimeout(()=>Snd.click(2400,.12),950); },
+  // kelebek bıçağı aç / kapat: namlu iki kez savrulur, saplar birbirinin çevresinden döner
+  kelCevir(d){ const K=this.kel; if(!K)return; const k=K.k,z=1-k; K.an={t:this.time,d,b:[[0,k],[.27,z],[.36,z],[.6,k],[.68,k],[1,z]]}; K.k=z; for(const q of[.25,.58,.97])setTimeout(()=>Snd.click(q>.9?1700:2700,.13),q*d*1000); },
+  kelTick(S){ const K=this.kel,f=this.vmM?.userData.kel; if(!f||!K)return; const at=(L,u)=>{ if(u<=0)return L[0][1]; if(u>=1)return L[L.length-1][1]; let i=0; while(u>L[i+1][0])i++; const x=(u-L[i][0])/(L[i+1][0]-L[i][0]); return L[i][1]+(L[i+1][1]-L[i][1])*(.5-.5*Math.cos(x*Math.PI)); }; let b=K.k,h=K.k; K.hr=0; if(K.an){ const u=(this.time-K.an.t)/K.an.d; if(u>=1.07)K.an=null; else { b=at(K.an.b,u); h=at(K.an.b,u-.07); K.hr=Math.sin(clamp(u,0,1)*Math.PI); } } K.b=b; K.ks=(K.ks??b)+((K.k)-(K.ks??b))*.12; f(b,h); this.vmM.position.y-=.026*K.ks; },
   clang(p,v=.55){ Snd.play(p,v,(c,o,t)=>{ Snd.o(c,o,t,.35,'triangle',2750,2600,.5); Snd.o(c,o,t,.28,'sine',4120,4000,.35); Snd.n(c,o,t,.05,'highpass',5000,3000,.8); }); },
   // düelloda yetenek tuşlarının yerine geçen hareketler
   duelMove(s){ const e=this.me,now=this.time; if(!e?.alive||this.over||now<this.freeze||e.stunK>now)return; if(s==='x'?e.abl.x<4:now<e.abl[s]){ Snd.click(300); return; }
@@ -103,15 +83,15 @@ Object.assign(G,{
   parry(e,b){ if(!(e.blk>this.time)||dirOf(e.yaw).dot(b.pos.clone().sub(e.pos).setY(0).normalize())<.25)return false; NET.send(['P',e.id,b.id]); this.parried(e,b); return true; },
   parried(e,b){ this.puff(this.eye(e).add(V3(0,-.25,0)).addScaledVector(dirOf(e.yaw),.6),'#ffe28a',18,5); this.clang(e.me||b.me?null:e.pos); if(this.own(b)){ b.stunK=this.time+1.15; b.fireT=Math.max(b.fireT||0,b.stunK); } if(e.me){ e.abl.e=Math.min(e.abl.e,this.time+.9); e.fireT=this.time; UI.award(40,'Savuşturdun'); this.shake=.4; } if(b.me){ this.kA=null; this.shake=.7; UI.toast('Savuşturuldu, sersemledin'); } },
   /* ---- ekrandaki el ---- */
-  knifePose(R,z,v,eq){ const A=this.kA,e=this.me,S=KSTIL[this.opt.knife]||KSTIL.kama; let p=[...S.d,0,0,0]; this.trail.visible=false; if(A){ const t=this.time-A.t-(A.hs?Math.min(.06,this.time-A.hs):0),D=A.D||A.d; if(t>=D)this.kA=null; else { p=kDurus(S,A.k,KMOVE[A.k]?kZaman(A.k,t):t/D,A.n,A.p0); if(KMOVE[A.k])this.iz(S,A,t); } }
-    this.kp=p; this.kpK=this.opt.knife; { const k=this.kam||(this.kam=V3()),d=S.d,o=A&&A.k!=='goster'?1:0; k.set((p[1]-d[1])*.075*o,(p[0]-d[0])*-.05*o,(p[0]-d[0])*.13*o); }
-    if(e.stunK>this.time)p=[.26+Math.sin(this.time*30)*.012,-.27,-.36,.4,-.5,-.7,0,0,0]; kTut(this.vmM,S,p.slice(6)); R.position.set(p[0]+this.swX,p[1]+this.swY-eq*.25-Math.abs(Math.sin(e.ph))*.012*v+Math.sin(this.time*1.6)*.002,p[2]); R.rotation.set(p[3]-eq*.8,p[4]+this.swX*1.2,p[5]+this.swX*2); if(this.sw>0&&!A)R.position.y-=Math.sin(this.sw*Math.PI)*.14; },
+  knifePose(R,z,v,eq){ const A=this.kA,e=this.me,S=KSTIL[this.opt.knife]||KSTIL.kama; let p=S.D.slice(1); this.trail.visible=false; if(A){ const t=this.time-A.t-(A.hs?Math.min(.06,this.time-A.hs):0),D=A.D||A.d; if(t>=D)this.kA=null; else { p=kDurus(S,A.k,KMOVE[A.k]?kZaman(A.k,t):t/D,A.n,A.p0); if(KMOVE[A.k])this.iz(S,A,t); } }
+    this.kp=p; this.kpK=this.opt.knife; { const k=this.kam||(this.kam=V3()),d=S.D.slice(1),o=A&&A.k!=='goster'?1:0; k.set((p[1]-d[1])*.075*o,(p[0]-d[0])*-.05*o,(p[0]-d[0])*.13*o); }
+    if(e.stunK>this.time)p=[.26+Math.sin(this.time*30)*.012,-.24,-.36,...yonQ([-.6,.1,-.6],[-.2,-.9,.1]).toArray(),0,0,0]; kTut(this.vmM,S,p.slice(7)); this.kelTick?.(S,A); R.position.set(p[0]+this.swX,p[1]+this.swY-eq*.25-Math.abs(Math.sin(e.ph))*.012*v+Math.sin(this.time*1.6)*.002,p[2]); R.quaternion.set(p[3],p[4],p[5],p[6]).premultiply(_gq.setFromEuler(_ke.set(-eq*.8+Math.sin(this.time*1.3)*.012,this.swX*1.2,this.swX*2+Math.cos(e.ph)*.02*v))); if(this.sw>0&&!A)R.position.y-=Math.sin(this.sw*Math.PI)*.14; },
   // bıçağın gerçekten geçtiği yoldan ışık izi
-  iz(S,A,q){ const t=this.trail,P=t.geometry.attributes.position,C=t.geometry.attributes.color,f=this._iz||(this._iz=new T.Group()),m=f.children[0]||f.add(new T.Object3D()).children[0],a=V3(),b=V3(); let pr=null,en=0; f.rotation.order='XYZ'; const tip=Math.max(.17,this.vmM.userData.tip||.3); for(let i=0;i<KN_IZ;i++){ const r=q-i*.0038; const p=kDurus(S,A.k,kZaman(A.k,Math.max(0,r)),A.n,A.p0); f.position.set(p[0],p[1],p[2]); f.rotation.set(p[3],p[4],p[5]); kTut(m,S,p.slice(6)); f.updateMatrixWorld(true); a.set(0,0,-tip).applyMatrix4(m.matrixWorld); b.set(0,0,-tip*.5).applyMatrix4(m.matrixWorld); const gen=pr?clamp((.13-pr.distanceTo(a))/.05,0,1):1,hz=pr?clamp((pr.distanceTo(a)-.008)/.022,0,1):0; pr=a.clone(); const k=i?Math.pow(1-i/KN_IZ,1.4)*hz*gen*(r>0&&r<A.d?1:0):0; en=Math.max(en,k); P.setXYZ(i*2,a.x,a.y,a.z); P.setXYZ(i*2+1,b.x,b.y,b.z); C.setXYZ(i*2,k,k,k); C.setXYZ(i*2+1,0,0,0); if(i===1){ C.setXYZ(0,k*.8,k*.8,k*.8); } } P.needsUpdate=C.needsUpdate=true; t.visible=en>.03; },
+  iz(S,A,q){ const t=this.trail,P=t.geometry.attributes.position,C=t.geometry.attributes.color,f=this._iz||(this._iz=new T.Group()),m=f.children[0]||f.add(new T.Object3D()).children[0],a=V3(),b=V3(); let pr=null,en=0; f.rotation.order='XYZ'; const tip=Math.max(.17,this.vmM.userData.tip||.3); for(let i=0;i<KN_IZ;i++){ const r=q-i*.0038; const p=kDurus(S,A.k,kZaman(A.k,Math.max(0,r)),A.n,A.p0); f.position.set(p[0],p[1],p[2]); f.quaternion.set(p[3],p[4],p[5],p[6]); kTut(m,S,p.slice(7)); f.updateMatrixWorld(true); a.set(0,0,-tip).applyMatrix4(m.matrixWorld); b.set(0,0,-tip*.5).applyMatrix4(m.matrixWorld); const gen=pr?clamp((.13-pr.distanceTo(a))/.05,0,1):1,hz=pr?clamp((pr.distanceTo(a)-.008)/.022,0,1):0; pr=a.clone(); const k=i?Math.pow(1-i/KN_IZ,1.4)*hz*gen*(r>0&&r<A.d?1:0):0; en=Math.max(en,k); P.setXYZ(i*2,a.x,a.y,a.z); P.setXYZ(i*2+1,b.x,b.y,b.z); C.setXYZ(i*2,k,k,k); C.setXYZ(i*2+1,0,0,0); if(i===1){ C.setXYZ(0,k*.8,k*.8,k*.8); } } P.needsUpdate=C.needsUpdate=true; t.visible=en>.03; },
   mkTrail(){ const g=new T.BufferGeometry(),ix=[]; g.setAttribute('position',new T.Float32BufferAttribute(KN_IZ*6,3)); g.setAttribute('position',new T.BufferAttribute(new Float32Array(KN_IZ*6),3)); g.setAttribute('color',new T.BufferAttribute(new Float32Array(KN_IZ*6),3)); for(let i=0;i<KN_IZ-1;i++)ix.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2); g.setIndex(ix); this.trail=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,color:new T.Color(by(KNIVES,this.opt.knife).a).lerp(new T.Color('#ffffff'),.45),transparent:true,opacity:.5,blending:T.AdditiveBlending,side:T.DoubleSide,depthTest:false,depthWrite:false})); this.trail.frustumCulled=false; return this.trail; },
   // öteki oyuncularda ve botlarda bıçak duruşu
-  knifeBody(e,u){ const S=KSTIL[u.bs]||KSTIL.kama,q=(this.time-(e.cutT??-9))/(e.cutD||.42),A=u.arms.rotation,bl=e.blk>this.time,g=u.gun; A.y=A.z=0; let p=[...S.d,0,0,0]; if(bl)p=kDurus(S,'blok',.4); else if(q<1){ { const k=e.cutS?'sapla':'kes'+(e.cutK||0)%3; p=kDurus(S,k,kZaman(k,q*(KMOVE[k].d+.13))); } A.y=-p[4]*.12; } if(e.stunK>this.time){ p=[.2,-.4,-.3,-.6,0,0,0,0,0]; u.head.rotation.x-=.35; }
-    const k=u.kp&&q>=1?.25:1; u.kp=u.kp?u.kp.map((x,i)=>i>5?p[i]:x+(p[i]-x)*k):p; const d=u.kp; g.position.set(d[0]+.02,d[1]+.12,d[2]*1.02+.03); g.rotation.set(d[3],d[4],d[5]); if(g.children[0])kTut(g.children[0],S,d.slice(6),[.35,.1,0]); },
+  knifeBody(e,u){ const S=KSTIL[u.bs]||KSTIL.kama,q=(this.time-(e.cutT??-9))/(e.cutD||.42),A=u.arms.rotation,bl=e.blk>this.time,g=u.gun; A.y=A.z=0; let p=S.D.slice(1); if(bl)p=kDurus(S,'blok',.4); else if(q<1){ { const k=e.cutS?'sapla':'kes'+(e.cutK||0)%3; p=kDurus(S,k,kZaman(k,q*(KMOVE[k].d+.13))); } A.y=clamp((p[0]-.1)*-.35,-.2,.2); } if(e.stunK>this.time){ p=[.2,-.4,-.3,...yonQ([0,-.4,-.9],[0,-.9,.4]).toArray(),0,0,0]; u.head.rotation.x-=.35; }
+    const k=u.kp&&q>=1?.25:1; u.kp=u.kp?u.kp.map((x,i)=>i>6?p[i]:x+(p[i]-x)*k):p; const d=u.kp; g.position.set(d[0]*1.45+.05,d[1]*1.15-.03,d[2]*1.02+.03); g.quaternion.set(d[3],d[4],d[5],d[6]).normalize(); if(g.children[0])kTut(g.children[0],S,d.slice(7)); },
 
   // iki dövüşçü birbirinin içine giremez
   ayir(e){ for(const q of this.ents)if(q!==e&&q.alive&&this.hostile(q,e)&&Math.abs(q.pos.y-e.pos.y)<1.5){ let x=e.pos.x-q.pos.x,z=e.pos.z-q.pos.z,d=Math.hypot(x,z); if(d>=1.05)continue; if(d<.01){ x=e.team?1:-1; z=0; d=1; } const X=q.pos.x+x/d*1.05,Z=q.pos.z+z/d*1.05; if(!this.blocked(X,e.pos.y+.05,Z,.32,1)){ e.pos.x=X; e.pos.z=Z; } } },
