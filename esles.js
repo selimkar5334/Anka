@@ -1,6 +1,9 @@
 // Otomatik eşleşme. "Savaşa gir" 10 saniye oyuncu arar: biri varsa hemen birlikte başlar, yoksa maç boş yerler botlarla dolu başlar.
 // Boş yeri olan maçlar da duyurulur; sonradan arayan biri o maça botun yerine girer.
-const Ses={ hazir(){ try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }catch(e){} }, // iPad sesi ancak dokunuşla açar
+const Ses={ kayit:fetch('ses/oyun-basliyor.m4a?v=11').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null), buf:null,
+  // kayıtlı "Oyun başlıyor" sesi; dosya gelmezse cihazın kendi sesi okur
+  async basliyor(){ if(P.set.vol<=0)return; try{ const c=Snd.ctx; if(!this.buf){ const a=await Promise.race([this.kayit,wait(1500)]); if(a)this.buf=await new Promise((ok,no)=>c.decodeAudioData(a.slice(0),ok,no)); } if(!this.buf)throw 0; const s=c.createBufferSource(),g=c.createGain(); s.buffer=this.buf; g.gain.value=1.5; s.connect(g); g.connect(Snd.out); s.start(); this.son='kayıt'; }catch(e){ this.de('Oyun başlıyor'); this.son='cihaz'; } },
+  hazir(){ try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }catch(e){} }, // iPad sesi ancak dokunuşla açar
   de(s){ try{ if(!P.set.vol)return; if(speechSynthesis.speaking)speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(s),v=speechSynthesis.getVoices().find(v=>/^tr/i.test(v.lang)); u.lang='tr-TR'; if(v)u.voice=v; u.volume=Math.min(1,P.set.vol/60); speechSynthesis.speak(u); }catch(e){} } };
 const Esles={ on:false, mac:false, SURE:10, q:null, L:new Map(), no:0,
   lim:m=>m==='bicak'?2:m==='ffa'?8:10,
@@ -19,6 +22,6 @@ const Esles={ on:false, mac:false, SURE:10, q:null, L:new Map(), no:0,
     if(ps<2&&od[0]&&od[0][0]<this.q.id){ NET.leave(); return this.kat(od[0][1].c,false); }
     if(ps>1){ this.tb=this.tb||n; if(ps>=lim||n-this.tb>1500)NET.begin(true); } else if(t>=S)NET.begin(true); },
   yalniz(){ if(NET.room)NET.leave(); this.kes(); this.duyur(()=>play({map:P.map,mode:P.mode,diff:Rank.zor()})); },
-  async duyur(f){ this.basladi=true; this.mac=true; this.dur(); show('ara'); $('arab').textContent='Oyun başlıyor'; $('aras').textContent=''; $('vaz').style.visibility='hidden'; Ses.de('Oyun başlıyor'); Snd.tone([440,660,880],.2,.09); await wait(1300); f(); },
+  async duyur(f){ this.basladi=true; this.mac=true; this.dur(); show('ara'); $('arab').textContent='Oyun başlıyor'; $('aras').textContent=''; $('vaz').style.visibility='hidden'; Ses.basliyor(); await wait(1700); f(); },
   // maç sürerken: ev sahibi boş yeri duyurur
   nabiz(){ if(this.on||this.basladi&&G.state!=='match')return; const h=G.mode==='bomb'?Math.max(...G.score)<3:G.left>60&&Math.max(...G.score)<32; if(!(NET.oto&&NET.on&&NET.host&&G.state==='match'&&!G.over&&G.mode!=='bicak'&&h&&NET.peers().length<this.lim(G.mode))){ if(this.q)this.kes(); return; } if(P.mode!==G.mode)P.mode=G.mode; this.hat(); this.q?.yolla({c:NET.code,k:NET.peers().length}); } };
