@@ -1,7 +1,7 @@
 // Gerçekçi insan karakterler: Microsoft Rocketbox modelleri (MIT, bkz. karakter/LISANS.txt), araclar/karakter-cevir.py ile küçültüldü.
 // Oyun eskisi gibi basit parçaları (gövde, kol, bacak açıları) oynatır; buradaki "uydur" bunları gerçek iskelete, dirsek ve dize çevirir.
 const Insan={ m:{},
-  async yukle(id){ try{ const v='?v=7',[b,i,n]=await Promise.all([fetch('karakter/'+id+'.bin'+v).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),this.resim(id+'.webp'+v),this.resim(id+'-n.webp'+v)]);
+  async yukle(id){ try{ const v='?v=8',[b,i,n]=await Promise.all([fetch('karakter/'+id+'.bin'+v).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),this.resim(id+'.webp'+v),this.resim(id+'-n.webp'+v)]);
       const hl=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl))),N=h.n; let o=4+hl; const g=new T.BufferGeometry(),P=new Int16Array(b,o,N*4),F=new Float32Array(N*3); for(let k=0;k<N;k++)for(let j=0;j<3;j++)F[k*3+j]=P[k*4+j]/32767*2.2; o+=N*8;
       g.setAttribute('position',new T.BufferAttribute(F,3)); g.setAttribute('normal',new T.BufferAttribute(new Int8Array(b,o,N*4),4,true)); o+=N*4; g.setAttribute('uv',new T.BufferAttribute(new Uint16Array(b,o,N*2),2,true)); o+=N*4; g.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(b,o,N*4),4)); o+=N*4; g.setAttribute('skinWeight',new T.BufferAttribute(new Uint8Array(b,o,N*4),4,true)); o+=N*4; g.setIndex(new T.BufferAttribute(new Uint16Array(b,o,h.i),1)); g.userData.keep=1;
       const tx=(im,s)=>{ const t=new T.Texture(im); if(s)t.colorSpace=T.SRGBColorSpace; t.anisotropy=4; t.needsUpdate=true; G.r?.initTexture(t); return t; };
@@ -62,5 +62,5 @@ function kolMesh(c,s,at,dir,palm){ const K=Insan.m[c.id],key='kol'+s; if(!K[key]
     for(let i=0;i<ix.length;i+=3){ if(!(w(ix[i])&&w(ix[i+1])&&w(ix[i+2])))continue; for(let j=0;j<3;j++){ const k=ix[i+j]; if(!mp.has(k)){ mp.set(k,p.length/3); v.fromBufferAttribute(P,k).sub(o).sub(K.el[s].grip).applyQuaternion(q); p.push(v.x,v.y,v.z); v.fromBufferAttribute(N,k).applyQuaternion(q); n.push(v.x,v.y,v.z); u.push(U.getX(k),U.getY(k)); } I.push(mp.get(k)); } }
     const G2=K[key]=new T.BufferGeometry(); G2.setAttribute('position',new T.Float32BufferAttribute(p,3)); G2.setAttribute('normal',new T.Float32BufferAttribute(n,3)); G2.setAttribute('uv',new T.Float32BufferAttribute(u,2)); G2.setIndex(I); G2.userData.keep=1; }
   const m=new T.Mesh(K[key],K.mat); m.position.copy(at); tabanQ(dir,palm,m.quaternion); return m; }
-function elKoy(R,c,g,S){ if(g.knife){ const t=S.t; R.add(kolMesh(c,'R',V3(0,-.004,.05),t?V3(-.3,.32,-.9):V3(-.3,.62,-.72),V3(-.95,.1,.2))); return; }
+function elKoy(R,c,g){ if(g.knife)return; // bıçakta kollar guc.js'de
   const w=g.w,p=w.m.p; R.add(kolMesh(c,'R',V3(.0,-.075,.045),V3(-.3,.3,-1),V3(-1,-.1,.25))); R.add(p?kolMesh(c,'L',V3(-.012,-.095,.035),V3(.45,.32,-1),V3(1,0,.4)):kolMesh(c,'L',V3(-.004,-.035,-(w.m.L+w.m.hg*.5)),V3(.42,.42,-.8),V3(.55,.75,.45))); }

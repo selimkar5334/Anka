@@ -1,0 +1,4 @@
+Bu klasördeki dokular ve gökyüzleri Poly Haven (https://polyhaven.com) yapımıdır, CC0 (kamu malı) ile dağıtılır:
+https://polyhaven.com/license
+İndirildiği yer: https://github.com/zuujis-cc0  Küçültme: araclar/doku-cevir.py
+Kaynak adları araclar/doku-cevir.py içindeki D ve G listelerindedir.
