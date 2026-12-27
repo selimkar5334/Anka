@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>Anka</title>
-<meta name="claude:search" content="Anka, tarayıcıda oynanan 3B birinci şahıs nişancı (FPS) oyunu. Oyuncu altı karakterden birini seçer, dört haritada botlara ya da oda koduyla arkadaşlarına karşı takım savaşı, bomba kurma ve herkes tek modlarında savaşır; mağazadan silah, silah deseni ve bıçak alır, güç dolabını geliştirir. Kırmızı, beyaz ve siyah arayüz. Online multiplayer browser FPS shooter game by Sezan Studio.">
+<meta name="claude:search" content="Anka, tarayıcıda oynanan 3B birinci şahıs nişancı (FPS) oyunu. Oyuncu altı karakterden birini seçer, sekiz haritada botlara ya da oda koduyla arkadaşlarına karşı takım savaşı, bomba kurma ve herkes tek modlarında savaşır; mağazadan silah, silah deseni ve bıçak alır, güç dolabını geliştirir. Kırmızı, beyaz ve siyah arayüz. Online multiplayer browser FPS shooter game by Sezan Studio.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800;900&family=Saira:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <canvas id="gl"></canvas>
 
 <section id="load" class="screen on">
   <svg class="bird" viewBox="0 0 400 300" aria-hidden="true"><path d="M200 292C184 262 178 236 184 208C150 214 118 204 96 180C112 184 124 183 134 178C96 168 64 140 48 102C66 118 84 125 100 126C62 100 38 58 34 8C74 62 122 96 168 116C176 92 178 72 170 52C186 56 196 46 206 34C222 40 230 54 228 70L246 80L226 86C226 98 228 108 232 116C278 96 326 62 366 8C362 58 338 100 300 126C316 125 334 118 352 102C336 140 304 168 266 178C276 183 288 184 304 180C282 204 250 214 216 208C222 236 216 262 200 292Z"/></svg>
-  <h1>ANKA</h1>
+  <h1 aria-label="ANKA"><span>A</span><span>N</span><span>K</span><span>A</span></h1>
   <h2>SEZAN STUDIO</h2>
   <div class="bar"><i id="lbar"></i></div>
   <p id="ltxt">Yükleniyor</p>
@@ -51,15 +51,15 @@
 <section id="result" class="screen"><div class="card" id="rcard"></div></section>
 
 <script>window.onerror=(m,s,l)=>{const e=document.getElementById('ltxt');if(e)e.textContent='Oyun açılamadı: '+m+' ('+l+')'}</script>
-<script src="three.min.js?v=2"></script>
-<script src="data.js?v=2"></script>
-<script src="models.js?v=2"></script>
-<script src="maps.js?v=2"></script>
-<script src="game.js?v=2"></script>
-<script src="peerjs.min.js?v=2"></script>
-<script src="mqtt.min.js?v=2"></script>
-<script src="webnet.js?v=2"></script>
-<script src="net.js?v=2"></script>
-<script src="ui.js?v=2"></script>
+<script src="three.min.js?v=3"></script>
+<script src="data.js?v=3"></script>
+<script src="models.js?v=3"></script>
+<script src="maps.js?v=3"></script>
+<script src="game.js?v=3"></script>
+<script src="peerjs.min.js?v=3"></script>
+<script src="mqtt.min.js?v=3"></script>
+<script src="webnet.js?v=3"></script>
+<script src="net.js?v=3"></script>
+<script src="ui.js?v=3"></script>
 </body>
 </html>

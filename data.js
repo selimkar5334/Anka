@@ -74,7 +74,7 @@ const PERKS = [ // menüdeki kalıcı güçler
 ];
 const MODES = [
   { id:'tdm', n:'Takım savaşı', d:'5’e 5. 40 leşe ulaşan takım kazanır.' },
-  { id:'bomb', n:'Bomba kur', d:'Bombayı kur ya da imha et. 4 tur alan kazanır.' },
+  { id:'bomb', n:'Bomba kur', d:'Bombayı istediğin yere kur ya da imha et. 4 tur alan kazanır.' },
   { id:'ffa', n:'Herkes tek', d:'Takım yok. 20 leşe ilk ulaşan kazanır.' },
 ];
 const QUESTS = [
