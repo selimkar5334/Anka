@@ -1,0 +1,16 @@
+{
+  "name": "ANKA",
+  "short_name": "ANKA",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "img/simge-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/simge-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/simge-genis-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
