@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Anka</title>
-<meta name="claude:search" content="Anka, tarayıcıda oynanan 3B birinci şahıs nişancı (FPS) oyunu. Oyuncu altı karakterden birini seçer, sekiz haritada botlara ya da oda koduyla arkadaşlarına karşı takım savaşı, bomba kurma ve herkes tek modlarında savaşır; mağazadan silah, silah deseni ve bıçak alır, güç dolabını geliştirir. Kırmızı, beyaz ve siyah arayüz. Online multiplayer browser FPS shooter game by Sezan Studio.">
+<meta name="claude:search" content="Anka, tarayıcıda oynanan 3B birinci şahıs nişancı (FPS) oyunu. Oyuncu altı karakterden birini seçer, sekiz haritada botlara ya da oda koduyla arkadaşlarına karşı takım savaşı, bomba kurma, herkes tek ve teke tek bıçak düellosu modlarında savaşır; her gün yenilenen mağazadan silah, silah deseni ve bıçak alır, güç dolabını geliştirir. Kırmızı, beyaz ve siyah arayüz. Online multiplayer browser FPS shooter game by Sezan Studio.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="img/simge-192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800;900&family=Saira:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -55,19 +55,23 @@
 </section>
 
 <section id="pause" class="screen"><div class="card"><h1>Mola</h1><button class="go" id="res">Savaşa dön</button><div id="pbuy"></div><div id="pset"></div><button id="quit">Maçtan çık</button></div></section>
+<section id="kutu" class="screen"></section>
 <section id="result" class="screen"><div class="card" id="rcard"></div></section>
 
 <script>window.onerror=(m,s,l)=>{const e=document.getElementById('ltxt');if(e)e.textContent='Oyun açılamadı: '+m+' ('+l+')'}</script>
-<script src="three.min.js?v=5"></script>
-<script src="data.js?v=5"></script>
-<script src="models.js?v=5"></script>
-<script src="maps.js?v=5"></script>
-<script src="game.js?v=5"></script>
-<script src="peerjs.min.js?v=5"></script>
-<script src="mqtt.min.js?v=5"></script>
-<script src="webnet.js?v=5"></script>
-<script src="net.js?v=5"></script>
-<script src="intro.js?v=5"></script>
-<script src="ui.js?v=5"></script>
+<script src="three.min.js?v=6"></script>
+<script src="data.js?v=6"></script>
+<script src="models.js?v=6"></script>
+<script src="silahlar.js?v=6"></script>
+<script src="maps.js?v=6"></script>
+<script src="game.js?v=6"></script>
+<script src="bicak.js?v=6"></script>
+<script src="peerjs.min.js?v=6"></script>
+<script src="mqtt.min.js?v=6"></script>
+<script src="webnet.js?v=6"></script>
+<script src="net.js?v=6"></script>
+<script src="intro.js?v=6"></script>
+<script src="magaza.js?v=6"></script>
+<script src="ui.js?v=6"></script>
 </body>
 </html>
