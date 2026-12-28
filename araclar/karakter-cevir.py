@@ -5,12 +5,11 @@ import bpy,sys,os,json,struct,colorsys
 import numpy as np
 from PIL import Image
 SRC,OUT=sys.argv[-2:]
-MOD={'alaz':'Fire_Male_01','ayaz':'Male_Adult_17','bora':'Male_Adult_10','gece':'Police_Male_02','defne':'Medical_Female_03','cakmak':'Construction_Male_07'}
+MOD={'alaz':'Fire_Male_06','ayaz':'Military_Male_01','bora':'Male_Adult_09','gece':'Male_Adult_18','defne':'Medical_Female_02','cakmak':'Construction_Male_01'}
 B=['Pelvis','Spine','Spine1','Spine2','Neck','Head']+[f'{s} {n}' for s in 'LR' for n in ['Clavicle','UpperArm','Forearm','Hand','Thigh','Calf','Foot','Toe0']]
 PAR={'Pelvis':None,'Spine':'Pelvis','Spine1':'Spine','Spine2':'Spine1','Neck':'Spine2','Head':'Neck'}
 for s in 'LR': PAR.update({f'{s} Clavicle':'Spine2',f'{s} UpperArm':f'{s} Clavicle',f'{s} Forearm':f'{s} UpperArm',f'{s} Hand':f'{s} Forearm',f'{s} Thigh':'Pelvis',f'{s} Calf':f'{s} Thigh',f'{s} Foot':f'{s} Calf',f'{s} Toe0':f'{s} Foot'})
-ATLA={'gece':{'helmet','opacity','equipment','pistol'}} # kostümün altında kalan parçalar (kostüm: kostum-cevir.py)
-ORT={'defne':[[400,278,616,352,400,209]],'gece':[[440,252,580,326,440,330],[398,428,494,478,398,476]],'alaz':[[455,224,605,270,455,272]]} # [x0,y0,x1,y1, kopyalanacak yer]
+ATLA={'ayaz':{'combat_knife'},'cakmak':{'opacity'}} # kullanılmayan parçalar
 G=np.array([[-1,0,0],[0,0,1],[0,1,0]],float) # Blender -> oyun ekseni
 unit=lambda v:v/np.linalg.norm(v)
 def rot(ax,a):
@@ -18,6 +17,64 @@ def rot(ax,a):
 def hue(im,test,h2,sat=1,val=1):
     a=np.asarray(im.convert('HSV')).astype(float);h,s,v=a[...,0]/255,a[...,1]/255,a[...,2]/255;m=test(h,s,v);h=np.where(m,h2,h);s=np.where(m,np.clip(s*sat,0,1),s);v=np.where(m,np.clip(v*val,0,1),v)
     return Image.fromarray((np.stack([h,s,v],-1)*255).astype('uint8'),'HSV').convert('RGB')
+# ---- kumaş boyama: her karakterin rengi ve deseni kendi dokusuna işlenir ----
+def ss(a,b,x): x=np.clip((x-a)/(b-a),0,1); return x*x*(3-2*x)
+def gurultu(X,Y,k,tohum=0):
+    r=np.random.default_rng(tohum); g=r.random((66,66)); x,y=(X*k)%64,(Y*k)%64; i,j=x.astype(int),y.astype(int); f,h=x-i,y-j; f=f*f*(3-2*f); h=h*h*(3-2*h)
+    return (g[j,i]*(1-f)+g[j,i+1]*f)*(1-h)+(g[j+1,i]*(1-f)+g[j+1,i+1]*f)*h
+def boya(cid,t,im):
+    a=np.asarray(im.convert('RGB')).astype(float)/255; hh,ww=a.shape[:2]; Y,X=np.mgrid[0:hh,0:ww]; X=(X+.5)/ww; Y=(Y+.5)/hh; hs=np.asarray(im.convert('HSV')).astype(float)/255; H,S,V=hs[...,0],hs[...,1],hs[...,2]; L=a@[.3,.59,.11]
+    c=lambda q:np.array([int(q[i:i+2],16)/255 for i in(1,3,5)])
+    def ko(m,renk,gol=None): # m maskesine renk ver; gölge/kıvrım korunur
+        nonlocal a; m=np.clip(m,0,1)[...,None].astype(float); g=(gol if gol is not None else np.ones_like(L))[...,None]; a=a*(1-m)+np.clip(c(renk)*g,0,1)*m
+    kol=(X<.31)|(X>.69)
+    if cid=='gece':
+        if t=='body':
+            ten=(Y>.82)&(X<.24)|(Y>.82)&(X>.76); gri=(~kol)&(Y<.83)|kol&(Y>.42)&(Y<.83)
+            ko(gri&~ten,'#211f2c',.45+L*1.25); ko(ten,'#15141b',.55+L*1.2); ko((~kol|(Y>.42))&~gri&~ten|(X>.24)&(X<.42)&(Y>.70)|(X>.58)&(X<.76)&(Y>.70),'#1a1822',.4+L*.9)
+            M='#6a3fc4'; g=.45+L*1.15; d=(X-.5)+(Y-.375)*.62; on=(~kol)&(Y>.40)&(Y<.60)
+            ko(on&(np.abs(d-.045)<.0085),M,g); ko(on&(np.abs(d-.075)<.004),M,g)              # çapraz yaka
+            for y0,y1 in((.585,.628),(.045,.088)): ko((~kol)&(X>.32)&(X<.68)&(Y>y0)&(Y<y1),M,(.40+L*1.0)*(.88+.16*np.sin(Y*900))) # kuşak
+            for y in(.66,.70,.74): ko(kol&(np.abs(Y-y-.03*np.sin(X*25)*0)<.007),M,g)          # kol sargısı
+            for y in(.29,.33,.37): ko(kol&(np.abs(Y-y)<.006),M,.45+L*4)
+        if t=='head':
+            goz=((X<.36)&(Y>.80)|(X<.21)&(Y>.56))&~((V>.5)&(S<.25)&(Y<.8)); e=((X-.5)/.135)**2+((Y-.275)/.047)**2; m=ss(.9,1.08,e)*(~goz); kv=1+.10*np.sin(Y*150+np.cos((X-.5)*9)*5)+.12*(gurultu(X,Y,30)-.5)
+            ko(m,'#1b1a24',(.75+L*.9)*kv); k=(np.abs(e-1.12)<.10)&~goz; ko(k*.8,'#34303f')
+    if cid=='alaz':
+        if t=='body':
+            ko((X>.41)&(X<.57)&(Y>.225)&(Y<.29),'#9a6a3c',.9+.2*gurultu(X,Y,60)); hs=np.asarray(Image.fromarray((a*255).astype('uint8')).convert('HSV')).astype(float)/255; H,S,V=hs[...,0],hs[...,1],hs[...,2]; L=a@[.3,.59,.11]
+            ser=(H>.13)&(H<.24)&(S>.28)&(V>.5)&(Y<.80); ko(~ser,'#3a2624',.12+L*1.6); ko(ser,'#ff7a1c',.55+L*.6)
+            f=np.zeros_like(X); n=gurultu(X,Y,26,1)*.6+gurultu(X,Y,60,2)*.4
+            for m,u in((~kol&(Y>.40)&(Y<.70),(.705-Y)/.20),(~kol&(Y<.25),Y/.19),(kol&(Y<.47),(.455-Y)/.17),(kol&(Y>.5)&(Y<.80),(.80-Y)/.17)): f=np.where(m,np.maximum(f,1.12-u-n*.95),f) # eteklerden yükselen alevler
+            f=np.where(ser,0,f); g=.35+L*1.5; ko(ss(.0,.10,f),'#a81e12',g); ko(ss(.14,.26,f),'#ee5a12',g); ko(ss(.34,.52,f),'#ffb52e',g)
+        if t=='helmet': m=(S>.35)&(V>.38)&(H>.06)&(H<.22); ko(m,'#b01a14',.35+L*.95); ko((X>.775)&(X<.94)&(Y>.735)&(Y<.985),'#241416',.8+.3*gurultu(X,Y,40)); u=(X-.857)/.045; v=(Y-.86)/.075; ko((np.abs(u)<(1-np.abs(v+.25)**1.6)*(1-.55*np.clip(v,0,1)))&(np.abs(v)<1),'#ff8a1c'); ko((np.abs(u)<.45*(1-np.abs(v*1.8+.7)**1.6))&(np.abs(v*1.8+.7)<1),'#ffd24a')
+    if cid=='ayaz':
+        if t in('body','equipment','helmet','head'):
+            if t=='head': m=(Y>.66)&(X>.36)*(V>.0); ko(m*(V>.18),'#d5e6f2',.45+L*1.2); ko((Y>.68)&(Y<.86)&(X>.19)&(X<.60)&(V<.30)&((X>.36)|(Y<.825)),'#2f8fd0',.6+L*2.2)
+            else:
+                m=np.ones_like(X)*(V>.16); g=np.clip((L-.12)/.62,0,1); a2=(1-g[...,None])*c('#4f86b4')+g[...,None]*c('#f4fafd'); a2*=np.clip(.72+L*.55,0,1)[...,None]; m=ss(.13,.24,V)[...,None]; a=a*(1-m)+a2*m
+                if t=='body': ko(kol&(np.abs(Y-.66)<.013),'#38b2f0',.7+L*.6)
+    if cid=='bora':
+        if t=='body':
+            top=(~kol)|(kol&(Y>.42)&(Y<.575)&(V<.35)&(S<.5)); p=(X>.40)&(X<.64)&(Y>.47)&(Y<.72); L2=np.where(p|(Y>.69),np.roll(L,410,0),L)
+            ko(top&(Y<.88),'#0f7f7c',.50+np.clip(L2,0,.3)*3.4); kot=kol&(Y<.44); ko(kot,'#2b3138',.35+L*1.7)
+            for q,u0,u1 in((.500,.36,.60),(.522,.40,.66),(.544,.35,.56)): ko((~kol)&(np.abs(Y-q-.012*np.sin(X*24+q*40))<.0052*np.clip((X-u0)*18,0,1)*np.clip((u1-X)*18,0,1))&(X>u0)&(X<u1),'#f2f7f4',.85+L2) # göğüste esinti çizgileri
+            for q in(.10,.125,.15): ko((~kol)&(np.abs(Y-.20-q*.6-.018*np.sin(X*26+q*30))<.0055)&(X>.34)&(X<.66),'#f2f7f4',.85+L2) # sırtta esinti çizgileri
+            ko(kol&(Y>.545)&(Y<.562)&(V<.4),'#f2f7f4'); b=kol&(Y>.64)&(Y<.835); ko(b,'#e9efec',.55+L*.55); ko(b&(((Y*22+X*3)%1)<.42),'#0f7f7c',.6+L*.55) # kolda sargı
+    if cid=='defne':
+        if t=='body':
+            ko((H>.54)&(H<.72)&(S>.18)&(Y>.42),'#3f9d55',.35+L*.85); ko(kol&(Y>.60)&(V<.45),'#1f4a30',.45+L*4.2)
+            beyaz=(S<.10)&(V>.6); ko(beyaz&(Y>.905)&(~kol),'#3f9d55',.3+L*.75); ko(beyaz&((X<.045)|(X>.955))&(Y>.25)&(Y<.52),'#3f9d55',.3+L*.75)
+            for (x0,y0,b) in((.5,.17,.055),(.365,.63,.020)): # defne yaprağı arması
+                for k in range(-3,4):
+                    if k==0: continue
+                    s=1 if k>0 else -1; yy=y0+(abs(k)-2)*b*.75; u,v=(X-x0)*s,(Y-yy); r1=u*.8+v*.6; r2=-u*.6+v*.8; ko(((r1-b*.5)/(b*.55))**2+(r2/(b*.2))**2<1,'#3f9d55',.35+L*.7)
+                ko((np.abs(X-x0)<b*.05)&(np.abs(Y-y0)<b*1.7),'#3f9d55',.35+L*.7)
+    if cid=='cakmak':
+        if t=='body':
+            kot=kol&(Y<.435); m=~kot&(H>.45)&(H<.68)&(S>.10); hv=np.clip(L*1.35,0,1); ko(m,'#f0701c',.25+hv); ko(kot,'#343b45',.35+L*1.7)
+        if t=='helmet': ko((S<.14)&(V>.55),'#f59a1c',.25+L*.85)
+    return Image.fromarray((np.clip(a,0,1)*255).astype('uint8'))
 for cid,name in MOD.items():
     if os.environ.get('TEK') and cid not in os.environ['TEK'].split(','): continue
     bpy.ops.wm.read_factory_settings(use_empty=True); d=f'{SRC}/{name}'
@@ -51,59 +108,33 @@ for cid,name in MOD.items():
         for j,(k,x) in enumerate(L): SI[i,j]=B.index(k); SW[i,j]=x/q
     lo=P2[:,1].min(); P2[:,1]-=lo; headTop=P2[SI[:,0]==B.index('Head')][:,1]; hj=head['Head'][1]-lo; k=1.6/hj  # kafa kemiği 1.60 m: isabet bölgeleriyle aynı yükseklik
     P2*=k
-    if cid=='ayaz':
-        m=(SI[:,0]==B.index('Head'))&(P2[:,1]>1.72)&(P2[:,2]<-.12); P2[m,2]=-.12+(P2[m,2]+.12)*.08 # şapkanın siperi kapüşonun altına girsin
     J={b:(head[b]-[0,lo,0])*k for b in B}
     for s in 'LR': info[s]['grip']=(np.array(info[s]['grip'])*k).tolist()
     # dokular tek atlas: [gövde 1024 | kafa 1024x680 / diğerleri altta]
-    tag=[m.name.split('_',1)[1] for m in me.materials]; ex=[t for t in tag if t not in('body','head')]; A=Image.new('RGB',(2048,1024),'#777'); AL=Image.new('L',(2048,1024),255); N=Image.new('RGB',(2048,1024),(128,128,255)); fl=os.listdir(d); rc={}
+    tag=[m.name.split('_',1)[1].replace('_acu','') for m in me.materials]; ex=[t for t in tag if t not in('body','head')]; A=Image.new('RGB',(2048,1024),'#777'); AL=Image.new('L',(2048,1024),255); N=Image.new('RGB',(2048,1024),(128,128,255)); fl=os.listdir(d); rc={}
+    ex=[t for t in ex if t not in ATLA.get(cid,())]
     for t in tag:
+        if t in ATLA.get(cid,()): continue
         r=(0,0,1024,1024) if t=='body' else (1024,0,1024,680) if t=='head' else (1024+ex.index(t)*1024//len(ex),680,1024//len(ex),344); rc[t]=r
         c=Image.open(f"{d}/{next(f for f in fl if f'_{t}_color' in f)}"); al=c.getchannel('A') if t=='opacity' and c.mode=='RGBA' else None; c=c.convert('RGB')
-        if cid=='bora' and t=='body': c=hue(c,lambda h,s,v:((h<.03)|(h>.94))&(s>.45),.5,.95,1.0)
-        if cid=='defne' and t=='body': c=hue(c,lambda h,s,v:(h>.55)&(h<.72)&(s>.35),.37,.62,.50)
-        if cid=='alaz':
-            if t=='helmet': c=hue(hue(c,lambda h,s,v:(s<.22)&(v>.3),.11,1,.95),lambda h,s,v:(h>.1)&(h<.2)&(s>.35),.985,1.05,.62)
-            if t=='body': c=hue(hue(c,lambda h,s,v:(s<.3)&(v>.42),.04,.6,.33),lambda h,s,v:(h>.1)&(h<.2)&(s>.45),.055,1.1,1.05)
-        if cid=='defne' and t=='body': c=hue(c,lambda h,s,v:(s<.16)&(v>.55),.13,1,.9); a=np.asarray(c).astype(float); q=(a.max(2)-a.min(2)<34)&(a.max(2)>135); a[q]*=[1,.86,.52]; c=Image.fromarray(a.astype('uint8'))
-        if cid=='ayaz' and t=='body':
-            w,h_=c.size; q=hue(c,lambda h,s,v:v>=0,.58,.35,1.45); m=Image.new('L',c.size,0)
-            for z in((0,0,.305,.43),(.69,0,1,.43)): m.paste(255,(int(z[0]*w),int(z[1]*h_),int(z[2]*w),int(z[3]*h_)))
-            c.paste(q,(0,0),m)
-        if cid=='gece' and t=='head': # maskenin gümüş dikişini kapat (göz çevresi hariç)
-            a=np.asarray(c).copy(); hh,ww=a.shape[:2]; Y,X=np.mgrid[0:hh,0:ww]; q=(a.max(2)>62)&(a.max(2).astype(int)-a.min(2)<40)&~((X>ww*.33)&(X<ww*.67)&(Y>hh*.07)&(Y<hh*.24)|(X>ww*.42)&(X<ww*.58)&(Y<hh*.12)); a[q]=[34,34,37]; c=Image.fromarray(a)
-        c=c.resize(r[2:],Image.LANCZOS)
-        if t=='body':
-            for z in ORT.get(cid,[]): c.paste(c.crop(z[4:]+[z[4]+z[2]-z[0],z[5]+z[3]-z[1]]),z[:2])  # üniforma yazılarını kapat
+        c=boya(cid,t,c.resize((1024,1024) if t in('body','head') else c.size,Image.LANCZOS)).resize(r[2:],Image.LANCZOS)
         A.paste(c,r[:2])
         if al: AL.paste(al.resize(r[2:],Image.LANCZOS),r[:2])
         nf=[f for f in fl if f'_{t}_normal' in f]
         if nf:
             c=Image.open(f'{d}/{nf[0]}').convert('RGB').resize(r[2:],Image.LANCZOS)
-            if t=='body':
-                for z in ORT.get(cid,[]): c.paste(c.crop(z[4:]+[z[4]+z[2]-z[0],z[5]+z[3]-z[1]]),z[:2])
+            if cid=='gece' and t=='head': c.paste((128,128,255),(int(.2*r[2]),int(.335*r[3]),int(.85*r[2]),int(.78*r[3])))
             N.paste(c,r[:2])
     op='opacity' in tag and 'opacity' not in ATLA.get(cid,())
     if op: A.putalpha(AL)
     A.save(f'{OUT}/{cid}.webp',quality=84,method=6,alpha_quality=80); N.resize((1024,512),Image.LANCZOS).save(f'{OUT}/{cid}-n.webp',quality=82,method=6)
     # köşeleri doku ve normale göre ayır
-    uv=me.uv_layers[0].data; cn=me.corner_normals; me.calc_loop_triangles(); atla=set()
-    if cid=='gece': # telsiz, kulaklık ve mikrofon ninjada olmaz: omuzdan yukarı çıkan küçük ayrı parçaları at
-        par=list(range(len(P2)))
-        def kok(a):
-            while par[a]!=a: par[a]=par[par[a]]; a=par[a]
-            return a
-        _,ay=np.unique(np.round(P2*1e4).astype(int),axis=0,return_inverse=True); ay=ay.ravel(); ilk={}
-        for i,a in enumerate(ay): par[kok(i)]=kok(ilk.setdefault(a,i))
-        for tr in me.loop_triangles: a,b,c=tr.vertices; par[kok(b)]=kok(a); par[kok(c)]=kok(a)
-        gk=np.array([kok(i) for i in range(len(P2))]); bd={me.loops[li].vertex_index for tr in me.loop_triangles if tag[tr.material_index]=='body' for li in tr.loops}
-        for g_ in np.unique(gk):
-            m=np.where(gk==g_)[0]
-            if len(m)<200 and P2[m,1].max()>1.45 and m[0] in bd: atla|=set(m.tolist())
+    uv=me.uv_layers[0].data; cn=me.corner_normals; me.calc_loop_triangles();
     key={}; out=[]; idx=[]; oob=0
     for tr in me.loop_triangles:
-        t=tag[tr.material_index]; r=rc[t]
-        if t in ATLA.get(cid,()) or me.loops[tr.loops[0]].vertex_index in atla: continue
+        t=tag[tr.material_index]
+        if t in ATLA.get(cid,()): continue
+        r=rc[t]
         for li in tr.loops:
             vi=me.loops[li].vertex_index; u,v=uv[li].uv; oob+=(u<-.01 or u>1.01 or v<-.01 or v>1.01); u=u%1 if not 0<=u<=1 else u; v=v%1 if not 0<=v<=1 else v; nn=unit(RN[vi]@(NM@np.array(cn[li].vector)))
             U=(r[0]+u*r[2])/2048; Vv=1-(r[1]+(1-v)*r[3])/1024; kk=(vi,round(U*4096),round(Vv*4096),*(nn*24).round().astype(int))

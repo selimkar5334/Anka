@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="img/simge-192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800;900&family=Saira:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -61,25 +61,25 @@
 
 <script>window.onerror=(m,s,l)=>{const e=document.getElementById('ltxt');if(e)e.textContent='Oyun açılamadı: '+m+' ('+l+')'}</script>
 <script>/* tablet eski sürümü saklamışsa bir kez yenisini açar */(()=>{const v=+document.querySelector('link[href^="style.css"]').href.split('v=')[1];fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const y=+(t.match(/style\.css\?v=(\d+)/)||[])[1];if(y>v&&sessionStorage.surum!=y&&!(window.G&&G.state==='match')){sessionStorage.surum=y;const q=new URLSearchParams(location.search);q.set('s',y);location.replace(location.pathname+'?'+q)}}).catch(()=>{})})()</script>
-<script src="three.min.js?v=14"></script>
-<script src="data.js?v=14"></script>
-<script src="models.js?v=14"></script>
-<script src="insan.js?v=14"></script>
-<script src="silahlar.js?v=14"></script>
-<script src="doku.js?v=14"></script>
-<script src="maps.js?v=14"></script>
-<script src="game.js?v=14"></script>
-<script src="bicak.js?v=14"></script>
-<script src="el.js?v=14"></script>
-<script src="guc.js?v=14"></script>
-<script src="peerjs.min.js?v=14"></script>
-<script src="mqtt.min.js?v=14"></script>
-<script src="webnet.js?v=14"></script>
-<script src="net.js?v=14"></script>
-<script src="intro.js?v=14"></script>
-<script src="magaza.js?v=14"></script>
-<script src="rank.js?v=14"></script>
-<script src="esles.js?v=14"></script>
-<script src="ui.js?v=14"></script>
+<script src="three.min.js?v=15"></script>
+<script src="data.js?v=15"></script>
+<script src="models.js?v=15"></script>
+<script src="insan.js?v=15"></script>
+<script src="silahlar.js?v=15"></script>
+<script src="doku.js?v=15"></script>
+<script src="maps.js?v=15"></script>
+<script src="game.js?v=15"></script>
+<script src="bicak.js?v=15"></script>
+<script src="el.js?v=15"></script>
+<script src="guc.js?v=15"></script>
+<script src="peerjs.min.js?v=15"></script>
+<script src="mqtt.min.js?v=15"></script>
+<script src="webnet.js?v=15"></script>
+<script src="net.js?v=15"></script>
+<script src="intro.js?v=15"></script>
+<script src="magaza.js?v=15"></script>
+<script src="rank.js?v=15"></script>
+<script src="esles.js?v=15"></script>
+<script src="ui.js?v=15"></script>
 </body>
 </html>
