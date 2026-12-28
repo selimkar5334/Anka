@@ -5,11 +5,11 @@ import bpy,sys,os,json,struct,colorsys
 import numpy as np
 from PIL import Image
 SRC,OUT=sys.argv[-2:]
-MOD={'alaz':'Fire_Male_06','ayaz':'Military_Male_01','bora':'Male_Adult_09','gece':'Male_Adult_18','defne':'Medical_Female_02','cakmak':'Construction_Male_01'}
+MOD={'alaz':'Male_Adult_04','ayaz':'Police_Male_04','bora':'Male_Adult_09','gece':'Male_Adult_18','defne':'Female_Adult_04','cakmak':'Police_Male_06'}
 B=['Pelvis','Spine','Spine1','Spine2','Neck','Head']+[f'{s} {n}' for s in 'LR' for n in ['Clavicle','UpperArm','Forearm','Hand','Thigh','Calf','Foot','Toe0']]
 PAR={'Pelvis':None,'Spine':'Pelvis','Spine1':'Spine','Spine2':'Spine1','Neck':'Spine2','Head':'Neck'}
 for s in 'LR': PAR.update({f'{s} Clavicle':'Spine2',f'{s} UpperArm':f'{s} Clavicle',f'{s} Forearm':f'{s} UpperArm',f'{s} Hand':f'{s} Forearm',f'{s} Thigh':'Pelvis',f'{s} Calf':f'{s} Thigh',f'{s} Foot':f'{s} Calf',f'{s} Toe0':f'{s} Foot'})
-ATLA={'ayaz':{'combat_knife'},'cakmak':{'opacity'}} # kullanılmayan parçalar
+ATLA={'alaz':{'opacity'},'ayaz':{'pistol','equipment'}} # kullanılmayan parçalar
 G=np.array([[-1,0,0],[0,0,1],[0,1,0]],float) # Blender -> oyun ekseni
 unit=lambda v:v/np.linalg.norm(v)
 def rot(ax,a):
@@ -42,38 +42,47 @@ def boya(cid,t,im):
             ko(m,'#1b1a24',(.75+L*.9)*kv); k=(np.abs(e-1.12)<.10)&~goz; ko(k*.8,'#34303f')
     if cid=='alaz':
         if t=='body':
-            ko((X>.41)&(X<.57)&(Y>.225)&(Y<.29),'#9a6a3c',.9+.2*gurultu(X,Y,60)); hs=np.asarray(Image.fromarray((a*255).astype('uint8')).convert('HSV')).astype(float)/255; H,S,V=hs[...,0],hs[...,1],hs[...,2]; L=a@[.3,.59,.11]
-            ser=(H>.13)&(H<.24)&(S>.28)&(V>.5)&(Y<.80); ko(~ser,'#3a2624',.12+L*1.6); ko(ser,'#ff7a1c',.55+L*.6)
-            f=np.zeros_like(X); n=gurultu(X,Y,26,1)*.6+gurultu(X,Y,60,2)*.4
-            for m,u in((~kol&(Y>.40)&(Y<.70),(.705-Y)/.20),(~kol&(Y<.25),Y/.19),(kol&(Y<.47),(.455-Y)/.17),(kol&(Y>.5)&(Y<.80),(.80-Y)/.17)): f=np.where(m,np.maximum(f,1.12-u-n*.95),f) # eteklerden yükselen alevler
-            f=np.where(ser,0,f); g=.35+L*1.5; ko(ss(.0,.10,f),'#a81e12',g); ko(ss(.14,.26,f),'#ee5a12',g); ko(ss(.34,.52,f),'#ffb52e',g)
-        if t=='helmet': m=(S>.35)&(V>.38)&(H>.06)&(H<.22); ko(m,'#b01a14',.35+L*.95); ko((X>.775)&(X<.94)&(Y>.735)&(Y<.985),'#241416',.8+.3*gurultu(X,Y,40)); u=(X-.857)/.045; v=(Y-.86)/.075; ko((np.abs(u)<(1-np.abs(v+.25)**1.6)*(1-.55*np.clip(v,0,1)))&(np.abs(v)<1),'#ff8a1c'); ko((np.abs(u)<.45*(1-np.abs(v*1.8+.7)**1.6))&(np.abs(v*1.8+.7)<1),'#ffd24a')
+            el=kol&(Y>.825); kot=kol&(Y<.42); ay=((X>.23)&(X<.42)|(X>.58)&(X<.77))&(Y>.68)&(V>.12)|((X>.29)&(X<.36)|(X>.64)&(X<.71))&(Y>.84); g=.40+L*2.0; mavi=(S>.45)&((H>.45)&(H<.62)|(H>.75)&(H<.95))&~el&~ay; ast=(S<.22)&(V>.36)&~kol&~ay
+            c0=~el&~kot&~mavi&~ast&~ay; ko(c0,'#26242a',.45+L*3.0); ko(kot,'#2f2b2d',.40+L*2.3); ko(mavi,'#f06a1a',.55+np.clip(L,0,.5)*1.1); ko(ast,'#d8481a',.35+L*1.0); ko(ay&(S>.3),'#f06a1a')
+            m=kol&(Y>.43)&(Y<.80); xo=np.where(X<.5,X-.155,X-.845); ko(m&(np.abs(xo)<.013),'#ff8a22',.7+L*1.6); ko(m&(np.abs(np.abs(xo)-.024)<.004),'#f3ece4',.6+L*1.6)
+            n=gurultu(X,Y,26,1)*.6+gurultu(X,Y,60,2)*.4; f=np.zeros_like(X)
+            for q,u in((kol&(Y>.60)&(Y<.80),(.82-Y)/.16),(~kol&(X>.33)&(X<.67)&(Y<.17),(.0+Y)/.13)): f=np.where(q,1.05-u-n*.95,f)
+            ko(ss(.0,.10,f),'#a3200f',g); ko(ss(.14,.26,f),'#ee5a12',g); ko(ss(.34,.52,f),'#ffb52e',g)
     if cid=='ayaz':
-        if t in('body','equipment','helmet','head'):
-            if t=='head': m=(Y>.66)&(X>.36)*(V>.0); ko(m*(V>.18),'#d5e6f2',.45+L*1.2); ko((Y>.68)&(Y<.86)&(X>.19)&(X<.60)&(V<.30)&((X>.36)|(Y<.825)),'#2f8fd0',.6+L*2.2)
-            else:
-                m=np.ones_like(X)*(V>.16); g=np.clip((L-.12)/.62,0,1); a2=(1-g[...,None])*c('#4f86b4')+g[...,None]*c('#f4fafd'); a2*=np.clip(.72+L*.55,0,1)[...,None]; m=ss(.13,.24,V)[...,None]; a=a*(1-m)+a2*m
-                if t=='body': ko(kol&(np.abs(Y-.66)<.013),'#38b2f0',.7+L*.6)
+        if t=='body':
+            pan=kol&(Y<.405); kisa=kol&(Y>.405)&(Y<.615)&(V<.45); on=kol&(Y>=.60)&~kisa&(Y<.845); el=kol&(Y>=.845); ust=(X>.32)&(X<.68)&(Y>.06)&(Y<.755); Lk=np.minimum(L,.17); ay=~kol&~ust
+            ko(ust,'#e6eef4',.42+Lk*4.2); ko(kisa,'#e6eef4',.42+Lk*4.2); ko(pan,'#2a3f5c',.55+Lk*4.5); ko(on,'#1c2a3c',.55+L*.75); ko(el,'#121a24',.5+L*.9); ko(ay,'#1b2431',.5+Lk*3)
+            BZ='#35b4f2'; g=.7+Lk*2; ko(kisa&(np.abs(Y-.575)<.010),BZ,g); ko(ust&(np.abs(np.abs(X-.5)-.118)<.006)&(Y>.42),BZ,g); ko(ust&(Y>.42)&(Y<.50),'#2a3f5c',.55+Lk*4.5); ko(ust&(np.abs(Y-.503)<.005),BZ,g)
+            u,v=X-.5,Y-.21; r=np.hypot(u,v); th=np.arctan2(v,u); q=np.abs(((th/(np.pi/3))%1)-.5); d1=r*np.sin(np.abs(q-.5)*np.pi/3); kr=(d1<.0045)&(r<.085)  # sırtta kar tanesi
+            for ro in(.045,.066): kr|=(np.abs(r-ro+np.abs(q-.5)*-.06)<.004)&(np.abs(q-.5)<.22)
+            ko(kr,BZ,g); ko(on&(np.abs(Y-.70)<.006),BZ)
+        if t=='head': m=ss(.95,1.15,((X-.5)/.25)**2+((Y-.36)/.245)**2)*(Y<.40); ko(m*.62,'#c3ced8',(.35+L*1.1)*(.72+.5*gurultu(X,Y,300,3)))
     if cid=='bora':
         if t=='body':
-            top=(~kol)|(kol&(Y>.42)&(Y<.575)&(V<.35)&(S<.5)); p=(X>.40)&(X<.64)&(Y>.47)&(Y<.72); L2=np.where(p|(Y>.69),np.roll(L,410,0),L)
-            ko(top&(Y<.88),'#0f7f7c',.50+np.clip(L2,0,.3)*3.4); kot=kol&(Y<.44); ko(kot,'#2b3138',.35+L*1.7)
-            for q,u0,u1 in((.500,.36,.60),(.522,.40,.66),(.544,.35,.56)): ko((~kol)&(np.abs(Y-q-.012*np.sin(X*24+q*40))<.0052*np.clip((X-u0)*18,0,1)*np.clip((u1-X)*18,0,1))&(X>u0)&(X<u1),'#f2f7f4',.85+L2) # göğüste esinti çizgileri
-            for q in(.10,.125,.15): ko((~kol)&(np.abs(Y-.20-q*.6-.018*np.sin(X*26+q*30))<.0055)&(X>.34)&(X<.66),'#f2f7f4',.85+L2) # sırtta esinti çizgileri
-            ko(kol&(Y>.545)&(Y<.562)&(V<.4),'#f2f7f4'); b=kol&(Y>.64)&(Y<.835); ko(b,'#e9efec',.55+L*.55); ko(b&(((Y*22+X*3)%1)<.42),'#0f7f7c',.6+L*.55) # kolda sargı
+            top=(~kol)|(kol&(Y>.42)&(Y<.575)&(V<.35)&(S<.5)); p=(X>.40)&(X<.64)&(Y>.47)&(Y<.72); L2=np.clip(np.where(p|(Y>.69),np.roll(L,410,0),L),0,.3); g=.55+L2*3.2
+            TK='#14a79c'; BY='#eef5f2'; ko(top&(Y<.88),'#23292f',g); yk=top&(kol|(np.abs(Y-.40)<.105+.03*np.abs(X-.5)/.18)); ko(yk&(Y<.88),TK,g)
+            for y0,w in((.522,.009),(.275,.009)): ko((~kol)&(np.abs(Y-y0-(.03 if y0>.4 else -.03)*np.abs(X-.5)/.18)<w)&(X>.3)&(X<.7),BY,.85+L2) # omuz parçasının kenarı
+            for q in(.095,.125,.15): ko((~kol)&(np.abs(Y-.06-q-.014*np.sin(X*26+q*30))<.005)&(X>.36)&(X<.64),TK,.8+L2)
+            for q,u0,u1 in((.575,.36,.52),(.597,.38,.58),(.619,.35,.50)): ko((~kol)&(np.abs(Y-q-.010*np.sin(X*24+q*40))<.0048*np.clip((X-u0)*18,0,1)*np.clip((u1-X)*18,0,1))&(X>u0)&(X<u1),TK,.8+L2)
+            kot=kol&(Y<.44); ko(kot,'#2b3138',.35+L*1.7); ko(kot&(np.abs(np.where(X<.5,X-.15,X-.85))<.007),TK,.5+L*1.2); ko(kol&(Y>.545)&(Y<.562)&(V<.4),BY)
+            b=kol&(Y>.60)&(Y<.835); ko(b,'#23292f',.5+L*.8); ko(b&(np.abs(Y-.70)<.030)&(((Y*40+X*4)%1)<.5),TK,.6+L*.55)
     if cid=='defne':
         if t=='body':
-            ko((H>.54)&(H<.72)&(S>.18)&(Y>.42),'#3f9d55',.35+L*.85); ko(kol&(Y>.60)&(V<.45),'#1f4a30',.45+L*4.2)
-            beyaz=(S<.10)&(V>.6); ko(beyaz&(Y>.905)&(~kol),'#3f9d55',.3+L*.75); ko(beyaz&((X<.045)|(X>.955))&(Y>.25)&(Y<.52),'#3f9d55',.3+L*.75)
-            for (x0,y0,b) in((.5,.17,.055),(.365,.63,.020)): # defne yaprağı arması
-                for k in range(-3,4):
-                    if k==0: continue
-                    s=1 if k>0 else -1; yy=y0+(abs(k)-2)*b*.75; u,v=(X-x0)*s,(Y-yy); r1=u*.8+v*.6; r2=-u*.6+v*.8; ko(((r1-b*.5)/(b*.55))**2+(r2/(b*.2))**2<1,'#3f9d55',.35+L*.7)
-                ko((np.abs(X-x0)<b*.05)&(np.abs(Y-y0)<b*1.7),'#3f9d55',.35+L*.7)
+            el=(Y<.27)&((X<.22)|(X>.78)); kolu=(Y>.27)&(Y<.56); govdeb=(X>.30)&(X<.70)&(Y<.735); kap=(Y>.80)&(X>.26)&(X<.72); ten=(V>.58)&(S<.55)&(X>.42)&(X<.58)&(Y>.42)&(Y<.53); cek=(kolu|govdeb|kap)&~el&~ten&(V>.13)&(S>.2)
+            g=.40+L*2.5; YS='#3aa35a'; ko(cek,'#e9efe8',g); ko(cek&kap,YS,.4+L*2.3); ko(cek&(Y>.665)&(X>.3)&(X<.7),YS,.4+L*2.3); ko(cek&(Y<.045),YS,.4+L*2.3); ko(cek&((X<.075)|(X>.925)),YS,.4+L*2.3)
+            ko(cek&kolu&((X<.29)|(X>.71))&(np.abs(Y-.385)<.012),YS,.45+L*2.2)
+            pan=(Y>.56)&(Y<.87)&((X<.30)|(X>.70)); ko(pan|((Y>=.87)&(Y<.96)&((X<.30)|(X>.70))&(V>.30)),'#2c3a33',.35+L*1.35)
+            x0,y0,b=.5,.185,.045 # sırtta defne yaprağı
+            for k in range(-3,4):
+                if k==0: continue
+                s=1 if k>0 else -1; yy=y0+(abs(k)-2)*b*.75; u,v=(X-x0)*s,(Y-yy); r1=u*.8+v*.6; r2=-u*.6+v*.8; ko(((r1-b*.5)/(b*.55))**2+(r2/(b*.2))**2<1,YS,.45+L*2.1)
+            ko((np.abs(X-x0)<b*.05)&(np.abs(Y-y0)<b*1.7),YS,.45+L*2.1)
     if cid=='cakmak':
         if t=='body':
-            kot=kol&(Y<.435); m=~kot&(H>.45)&(H<.68)&(S>.10); hv=np.clip(L*1.35,0,1); ko(m,'#f0701c',.25+hv); ko(kot,'#343b45',.35+L*1.7)
-        if t=='helmet': ko((S<.14)&(V>.55),'#f59a1c',.25+L*.85)
+            kot=kol&(Y<.42); bez=(S<.16)&(V>.38)&~kot; yaz=(~kol)&(X>.40)&(X<.60)&((Y>.55)&(Y<.645)|(Y>.29)&(Y<.37)); bez&=~yaz; on=kol&(Y>.615)&(Y<.845); el=kol&(Y>=.845); yel=(~kol)&(X>.30)&(X<.70)&(Y>.07)&(Y<.75)&~bez; Lk=np.where(yaz,.10,np.minimum(L,.22))
+            ko(yel,'#d9792a',.42+Lk*3.6); ko(yel&yaz,'#26292e',.9+.2*gurultu(X,Y,80)); ko(bez,'#33383f',.30+L*.85); ko(on,'#33383f',.45+L*.75); ko(el,'#17191c',.5+L*.9); ko(kot,'#2f353d',.40+L*1.9)
+            for y0 in(.60,.33): ko(yel&(np.abs(Y-y0)<.010)&(((X*30+Y*30)%1)<.5)&(X>.42)&(X<.58),'#ffd23e') # ikaz şeridi
+            ko(kol&(np.abs(Y-.70)<.007),'#ff9a3c')
     return Image.fromarray((np.clip(a,0,1)*255).astype('uint8'))
 for cid,name in MOD.items():
     if os.environ.get('TEK') and cid not in os.environ['TEK'].split(','): continue
@@ -134,6 +143,7 @@ for cid,name in MOD.items():
     for tr in me.loop_triangles:
         t=tag[tr.material_index]
         if t in ATLA.get(cid,()): continue
+        if cid=='ayaz' and t=='head' and all(uv[l].uv[0]>.40 and uv[l].uv[1]<.075 or uv[l].uv[0]>.55 and uv[l].uv[1]<.37 for l in tr.loops): continue # bere yok
         r=rc[t]
         for li in tr.loops:
             vi=me.loops[li].vertex_index; u,v=uv[li].uv; oob+=(u<-.01 or u>1.01 or v<-.01 or v>1.01); u=u%1 if not 0<=u<=1 else u; v=v%1 if not 0<=v<=1 else v; nn=unit(RN[vi]@(NM@np.array(cn[li].vector)))

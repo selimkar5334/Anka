@@ -4,7 +4,7 @@
 import bpy,sys,os,json,struct
 import numpy as np
 SRC,OUT=sys.argv[-2:]
-MOD={'alaz':'Fire_Male_06','ayaz':'Military_Male_01','bora':'Male_Adult_09','gece':'Male_Adult_18','defne':'Medical_Female_02','cakmak':'Construction_Male_01'}
+MOD={'alaz':'Male_Adult_04','ayaz':'Police_Male_04','bora':'Male_Adult_09','gece':'Male_Adult_18','defne':'Female_Adult_04','cakmak':'Police_Male_06'}
 G=np.array([[-1,0,0],[0,0,1],[0,1,0]],float); unit=lambda v:v/np.linalg.norm(v)
 KB=['UpperArm','Forearm','Hand']+[f'Finger{i}{j}' for i in range(5) for j in('','1','2')]
 for cid,name in MOD.items():
@@ -17,7 +17,7 @@ for cid,name in MOD.items():
     for m in list(ob.modifiers): ob.modifiers.remove(m)
     bpy.context.view_layer.objects.active=ob; md=ob.modifiers.new('s','SUBSURF'); md.levels=1; bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.ops.object.modifier_apply(modifier='s')
     me=ob.data; me.shade_smooth(); M=np.array(ob.matrix_world); P=np.array([v.co for v in me.vertices]); P=(P@M[:3,:3].T+M[:3,3])@G.T; NM=G@(M[:3,:3]/np.linalg.norm(M[:3,0])); gn=[g.name.replace('Bip01 ','') for g in ob.vertex_groups]; VN=np.array([v.normal for v in me.vertices])@NM.T
-    tag=[m.name.split('_',1)[1].replace('_acu','') for m in me.materials]; ex=[t for t in tag if t not in('body','head','combat_knife')]; rc={t:(0,0,1024,1024) if t=='body' else (1024,0,1024,680) if t=='head' else (1024+ex.index(t)*1024//len(ex),680,1024//len(ex),344) for t in tag if t!='combat_knife'}
+    tag=[m.name.split('_',1)[1].replace('_acu','') for m in me.materials]; ex=[t for t in tag if t not in('body','head','pistol','equipment') and not(cid=='alaz' and t=='opacity')]; rc={t:(0,0,1024,1024) if t=='body' else (1024,0,1024,680) if t=='head' else (1024+ex.index(t)*1024//len(ex),680,1024//len(ex),344) for t in tag if t not in('pistol','equipment') and not(cid=='alaz' and t=='opacity')}
     me.calc_loop_triangles(); uv=me.uv_layers[0].data; hdr={}; blob=b''
     for s in 'RL':
         hd=head[f'{s} Hand']; kn=[head[f'{s} Finger{i}'] for i in(1,2,3,4)]; z=unit(np.mean(kn,0)-hd); lat=unit(kn[3]-kn[0]); n=unit(np.cross(z,lat)); n=n if n@(np.array([0,hd[1]-.5,0])-hd)>0 else -n; x=unit(np.cross(n,z)); y=np.cross(z,x); A=np.array([x,y,z]); L=lambda p:(A@(np.asarray(p)-hd).T).T*k

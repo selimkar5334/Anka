@@ -1,4 +1,4 @@
-# Gecenin sırtındaki kılıcı ve yüzündeki kumaş maskeyi üretir. Oyunun kendisi bu dosyayı kullanmaz.
+# Ajanların ek parçalarını üretir (ışıklı kolluk, kemer, Gecenin kılıcı ve maskesi, Alazın saçı). Oyunun kendisi bu dosyayı kullanmaz.
 # Çalıştırma: python kostum-cevir.py <karakter klasörü>   (bpy ve numpy gerekir; önce karakter-cevir.py çalışmış olmalı)
 # Kumaşlar bedenin üstünden adım adım aşağı bırakılır, böylece omza ve göğse oturur. Çıktı: <ad>-k.bin
 import bpy,sys,os,json,struct
@@ -278,4 +278,27 @@ def gece(B):  # sırtta ince kılıç
     for _ in range(60): r[1:-1]=np.maximum(r[1:-1],(r[:-2]+r[2:])/2-.0006); r[:,1:-1]=np.maximum(r[:,1:-1],(r[:,:-2]+r[:,2:])/2-.0008)
     r+=.0035; R=np.stack([np.stack([np.sin(T)*r[:,j],Yy[j]+.010*np.exp(-(T/.45)**2)*(j<2)-.004*np.abs(T)*(j<3),-np.cos(T)*r[:,j]-.03],-1) for j in range(15)],1); V,F=kabuk(R,.002,False,False)
     B.ekle(V,F,lambda p:B.karis(p,[('Head',1.60),('Neck',1.53)]),np.where(np.tile(np.tile(np.arange(15)<1,33),2)[:,None],hexc('#3a3350'),hexc('#1d1b27')))
-if __name__=='__main__': B=Beden('gece'); gece(B); B.bitir('gece')
+def ajan(B,isik,ana='#17191d',kemer=True):  # ışıklı kolluk, ince kemer ve bacak kayışı
+    s='L'; a,b=B.J[s+' Forearm'],B.J[s+' Hand']; sargi(B,s,'Forearm','Hand',.42,.80,.007,.006,ana,(isik,(1,5)),.8,n=7,kal=.004,met=.35,pur=.45,dok=.2)
+    sargi(B,'R','Forearm','Hand',.62,.80,.006,.006,ana,(isik,(2,)),.7,n=5,kal=.004,met=.35,pur=.45,dok=.2)
+    d=unit(b-a); u=unit(A_([0,1,0])-d*d[1]); ek=B.agac(lambda q:q==s+' Forearm'); c=a+(b-a)*.60; h=ek.ray_cast(Vector(c+u*.14),Vector(-u),.14); p=A_(h[0])+u*.010; Rm=np.stack([np.cross(u,d),u,d],1); P,F=kutu(p,(.021,.007,.036),Rm,.2); B.ekle(P,F,s+' Forearm',ana,met=.6,pur=.35,dok=0); P,F=kutu(p+u*.007,(.014,.002,.025),Rm,.2); B.ekle(P,F,s+' Forearm',isik,isik=.9,dok=0,pur=.2,ao=False)
+    if not kemer: return
+    ag=B.agac(govde); y=B.J['Pelvis'][1]; duz=lambda V:(np.tile(hexc(ana),(len(V),1)),np.zeros(len(V))); govdesar(B,ag,y+.075,y+.112,.010,duz,ny=4,met=.1); c=A_([0,y+.093,.02]); h=ag.ray_cast(Vector(c+A_([0,0,-.4])),Vector((0,0,-1)) if 0 else Vector((0,0,1)),.4); P,F=kutu(A_(h[0])-A_([0,0,.013]),(.024,.018,.006)); B.ekle(P,F,'Pelvis','#8b9097',met=.9,pur=.3,dok=0)
+    sargi(B,'R','Thigh','Calf',.44,.50,.010,.010,ana,None,0,n=4,kal=.004); T=B.J['R Thigh']; K=B.J['R Calf']; q=T+(K-T)*.42; bt=B.agac(lambda a:a=='R Thigh'); h=bt.ray_cast(Vector(q+A_([.25,0,0])),Vector((-1,0,0)),.25); P,F=kutu(A_(h[0])+A_([.018,0,0]),(.018,.070,.042),b=.25); B.ekle(P,F,'R Thigh',ana,met=.1); P,F=kutu(A_(h[0])+A_([.037,.045,0]),(.002,.006,.026),b=.2); B.ekle(P,F,'R Thigh',isik,isik=.8,dok=0,ao=False)
+def kivircik(B,renk='#2a1b14',n=1500):  # kıvırcık saç: kafa derisinin saçlı kısmından çıkan sık, küçük bukleler
+    hi=B.ad.index('Head'); T=B.I[(B.SI[B.I]==hi)[:,:,0].all(1)]; a,b,c=B.P[T[:,0]],B.P[T[:,1]],B.P[T[:,2]]; cr=np.cross(b-a,c-a); al=np.linalg.norm(cr,axis=1); N=cr/(al[:,None]+1e-12); m=(a+b+c)/3
+    print('kafa',m.min(0).round(3),m.max(0).round(3))
+    ok=(N*(m-A_([0,1.70,-.01]))).sum(1)>0; sac=((m[:,1]>1.765)|((m[:,2]>-.035)&(m[:,1]>1.70))|((m[:,2]>.03)&(m[:,1]>1.625)))&ok; al=al*sac; i=rng.choice(len(T),n,p=al/al.sum()); u=rng.random((n,2)); u=np.where(u.sum(1,keepdims=True)>1,1-u,u); P0=a[i]+(b[i]-a[i])*u[:,:1]+(c[i]-a[i])*u[:,1:]; V=[]; F=[]; C=[]; k=0
+    for p,q in zip(P0,N[i]):
+        r=rng.uniform(.007,.011); o=p+q*rng.uniform(-.002,.007); R=bak(unit(q+rng.normal(0,.35,3))); f=rng.uniform(.75,1.25)
+        for v in((1,0,0),(-.5,.87,0),(-.5,-.87,0),(0,0,1.25),(0,0,-.8)): V.append(o+R@(A_(v)*r)); C.append(hexc(renk)*f*(1.35 if v[2]>0 else .8))
+        F+=[[k,k+1,k+3],[k+1,k+2,k+3],[k+2,k,k+3]]; k+=5
+    B.ekle(V,F,'Head',np.clip(C,0,1),dok=0,pur=.9,ao=False)
+RENK={'alaz':'#ff7a1a','ayaz':'#4cc4ff','bora':'#2fe6d2','gece':'#8d5cf0','defne':'#5fe08a','cakmak':'#ffb52e'}
+if __name__=='__main__':
+    for c in RENK:
+        if os.environ.get('TEK') and c not in os.environ['TEK'].split(','): continue
+        B=Beden(c)
+        if c=='gece': gece(B)
+        if c=='alaz': kivircik(B)
+        ajan(B,RENK[c],kemer=c!='gece'); B.bitir(c)
